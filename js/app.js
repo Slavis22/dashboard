@@ -112,7 +112,59 @@ async function connectGoogle(){
 }
 $('connectGoogle').addEventListener('click',connectGoogle);
 $('disconnectGoogle').addEventListener('click',()=>{googleConnected=false;events=[];$('googleStatus').textContent='Google Calendar bol odpojený.';$('calendarSource').textContent='Google Calendar';renderCalendar()});
-window.addEventListener('online',()=>status('Online'));window.addEventListener('offline',()=>status('Offline'));
+
+const leagueSelect=$('sportsLeague');
+const leagueNames={'soccer/eng.1':'Premier League','soccer/uefa.champions':'Liga majstrov','soccer/esp.1':'La Liga','soccer/ger.1':'Bundesliga','soccer/ita.1':'Serie A','soccer/fra.1':'Ligue 1','hockey/nhl':'NHL'};
+let scoreTimer=null;
+function localSportsDate(){const d=new Date();return String(d.getFullYear())+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function appendTeamScore(parent,team){
+ const row=document.createElement('div');row.className='score-team';
+ const name=document.createElement('div');name.className='score-team-name';
+ if(team.logo){const img=document.createElement('img');img.src=team.logo;img.alt='';img.loading='lazy';name.append(img)}
+ const label=document.createElement('span');label.textContent=team.displayName||team.name||'Tím';name.append(label);
+ const score=document.createElement('span');score.className='score-number';score.textContent=team.score??'–';
+ row.append(name,score);parent.append(row);
+}
+function renderScoreEvents(eventsList){
+ const root=$('sportsScores');root.replaceChildren();
+ if(!eventsList.length){const empty=document.createElement('div');empty.className='empty-state sports-empty';empty.textContent='Pre túto súťaž dnes nie sú dostupné žiadne zápasy.';root.append(empty);return}
+ eventsList.forEach(event=>{
+  const competition=event.competitions?.[0],teams=competition?.competitors||[];
+  const card=document.createElement('article');card.className='score-card';
+  const top=document.createElement('div');top.className='score-card-top';
+  const statusType=competition?.status?.type||event.status?.type||{};
+  const state=statusType.state||'pre';
+  const statusText=statusType.shortDetail||statusType.detail||'Naplánované';
+  const status=document.createElement('span');status.className='score-status'+(state==='in'?' live':'');status.textContent=state==='in'?'● '+statusText:statusText;
+  const time=document.createElement('span');time.textContent=event.date?new Date(event.date).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'}):'';
+  top.append(status,time);card.append(top);
+  const ordered=[...teams].sort((a,b)=>(a.homeAway==='home'?1:0)-(b.homeAway==='home'?1:0));
+  ordered.forEach(team=>appendTeamScore(card,team));
+  if(!ordered.length){const no=document.createElement('div');no.className='empty-state';no.textContent=event.name||'Zápas';card.append(no)}
+  root.append(card);
+ });
+}
+async function loadSportsScores(){
+ const path=leagueSelect.value;
+ $('sportsLeagueName').textContent=leagueNames[path]||leagueSelect.selectedOptions[0]?.textContent||'Výsledky';
+ $('scoresUpdated').textContent='Aktualizujem…';
+ try{
+  const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+localSportsDate(),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  renderScoreEvents(data.events||[]);
+  $('scoresUpdated').textContent='Aktualizované '+new Date().toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});
+ }catch(error){
+  const root=$('sportsScores');root.replaceChildren();const msg=document.createElement('div');msg.className='empty-state sports-empty';msg.textContent='Výsledky sa nepodarilo načítať. Skús obnoviť alebo skontroluj pripojenie.';root.append(msg);
+  $('scoresUpdated').textContent='Zdroj momentálne nedostupný';
+ }
+}
+leagueSelect.addEventListener('change',loadSportsScores);
+$('refreshScores').addEventListener('click',loadSportsScores);
+loadSportsScores();
+scoreTimer=setInterval(loadSportsScores,60000);
+
+window.addEventListener('online',()=>{status('Online');loadSportsScores()});window.addEventListener('offline',()=>status('Offline'));
 renderCalendar();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
