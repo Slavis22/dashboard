@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220"><meta name="description" content="Osobný Lenovo dashboard">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="css/style.css">
+<title>Lenovo Dashboard</title>
+</head>
+<body>
+<main class="dashboard">
+<header class="topbar"><div class="brand"><span class="brand-mark">L</span><div><strong>MY DASHBOARD</strong><small>PERSONAL SPACE</small></div></div><div class="top-right"><span id="connectionStatus" class="status">● Pripravené</span><button class="icon-btn" id="settingsOpen" aria-label="Nastavenia">⚙</button></div></header>
+<section class="hero panel">
+<div class="clock-block"><div class="eyebrow" id="dateLabel">DNES</div><div class="clock" id="clock">--:--</div><div class="clock-sub" id="dayLabel">Načítavam…</div></div>
+<div class="weather-block"><div class="weather-heading"><span class="eyebrow">AKTUÁLNE POČASIE</span><span class="weather-icon" id="weatherIcon">◌</span></div><div class="weather-main"><span class="temperature" id="temperature">--°</span><div><strong id="weatherDescription">Čakám na polohu</strong><small id="weatherLocation">Poloha zariadenia</small></div></div><div class="weather-meta"><span>Zrážky <b id="rainChance">--</b></span><span>Vietor <b id="windSpeed">--</b> km/h</span><button class="text-btn" id="refreshWeather">Obnoviť ↻</button></div></div>
+</section>
+<section class="content-grid">
+<article class="panel todo-panel"><div class="panel-heading"><div><span class="eyebrow">DENNÝ PLÁN</span><h2>Moje úlohy <span class="count" id="todoCount">0</span></h2></div><span class="heading-icon">✓</span></div><form id="todoForm" class="todo-form"><input id="todoInput" maxlength="120" placeholder="Pridať novú úlohu…" autocomplete="off"><button type="submit">+</button></form><ul id="todoList" class="todo-list"></ul><div class="todo-footer"><span id="todoProgress">Všetko začína malým krokom.</span><button class="text-btn" id="clearDone">Vymazať dokončené</button></div></article>
+<article class="panel calendar-panel"><div class="panel-heading"><div><span class="eyebrow">TVOJ PROGRAM</span><h2>Kalendár</h2></div><span class="heading-icon">▦</span></div><div class="calendar-toolbar"><button class="month-arrow" id="prevMonth">‹</button><strong id="monthTitle"></strong><button class="month-arrow" id="nextMonth">›</button><button class="today-btn" id="todayBtn">Dnes</button></div><div class="calendar-grid" id="calendarGrid"></div><div class="events-heading"><span class="eyebrow" id="eventsDate">UDALOSTI</span><span class="calendar-source" id="calendarSource">Google Calendar</span></div><div class="events-list" id="eventsList"><div class="empty-state">Pripoj Google Calendar v nastaveniach.</div></div></article>
+</section><footer class="footer"><span>LENOVO DASHBOARD <b>1.0</b></span><span id="lastUpdated">Úlohy sa ukladajú v zariadení</span></footer>
+</main>
+<div class="modal-backdrop" id="settingsModal" hidden><section class="settings-modal" role="dialog" aria-modal="true"><div class="modal-heading"><div><span class="eyebrow">PRISPÔSOBENIE</span><h2>Nastavenia</h2></div><button class="icon-btn" id="settingsClose">✕</button></div>
+<div class="setting-section"><h3>Počasie a poloha</h3><p>Povoľ prístup k polohe v prehliadači.</p><button class="primary-btn" id="locateBtn">Zistiť moju polohu</button><small id="locationHelp" class="help-text">Poloha sa používa na miestnu predpoveď.</small></div>
+<div class="setting-section"><h3>Google Calendar</h3><p>V Google Cloud Console povoľ Google Calendar API a vytvor OAuth Client ID (Web application) a API key.</p><label for="clientId">OAuth Client ID</label><input id="clientId" class="settings-input" placeholder="xxxxx.apps.googleusercontent.com"><label for="apiKey">Google API key</label><input id="apiKey" class="settings-input" type="password" placeholder="Google API key"><div class="button-row"><button class="primary-btn" id="connectGoogle">Pripojiť Google účet</button><button class="secondary-btn" id="disconnectGoogle">Odpojiť</button></div><small id="googleStatus" class="help-text">Kalendár zatiaľ nie je pripojený.</small><a class="setup-link" href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console ↗</a></div>
+<div class="setting-section"><h3>Obrazovka</h3><p>Uzamkni orientáciu na šírku a počas nabíjania zabráň vypnutiu displeja.</p></div><div class="modal-actions"><button class="secondary-btn" id="settingsDone">Hotovo</button></div></section></div>
+<script src="https://accounts.google.com/gsi/client" async defer></script><script src="https://apis.google.com/js/api.js" async defer></script><script src="js/app.js"></script>
+</body></html>
