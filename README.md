@@ -7,6 +7,7 @@ Jednoduchá PWA aplikácia pre starší Android mobil v orientácii na šírku.
 - Aktuálne počasie podľa GPS cez Open-Meteo (bez API kľúča).
 - To-do list uložený lokálne v prehliadači.
 - Mesačný kalendár a čítanie udalostí z Google Calendar.
+- Športový panel s výsledkami futbalových súťaží a NHL; automatická aktualizácia každých 60 sekúnd cez verejné ESPN scoreboard endpointy.
 - Základný offline cache shell cez service worker.
 
 ## Nasadenie cez GitHub Pages
@@ -27,7 +28,8 @@ Jednoduchá PWA aplikácia pre starší Android mobil v orientácii na šírku.
 Aplikácia používa scope `calendar.events.readonly`. Nikdy nevkladaj client secret do frontendovej aplikácie.
 
 ## Poznámky
-- Počasie a Google Calendar potrebujú internet.
+- Počasie, Google Calendar a športové výsledky potrebujú internet.
+- Športový panel používa neoficiálne, nedokumentované ESPN endpointy. Dostupnosť a pokrytie súťaží sa môžu meniť; slovenská a česká domáca liga zatiaľ nie sú v predvolených možnostiach.
 - Poloha sa vyžiada cez systémové povolenie prehliadača.
 - Úlohy sa ukladajú iba v danom prehliadači/zariadení; vymazanie dát prehliadača ich môže odstrániť.
 - Kalendár zobrazuje udalosti z primárneho Google kalendára v práve zobrazenom mesiaci.
