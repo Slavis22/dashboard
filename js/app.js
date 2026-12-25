@@ -20,6 +20,7 @@ let marketTimer=null;
 let detailTimer=null;
 let toastTimer=null;
 let longPressTimer=null;
+let suppressNextClick=false;
 let lowBatteryNotified=false;
 let marketPoints=[];
 let activeDetail=null;
@@ -53,7 +54,7 @@ function updateClock(){
 updateClock();
 setInterval(updateClock,15000);
 
-function todos(){return read(TODO_KEY,[])}
+function todos(){const current=read(TODO_KEY,null);if(current!==null)return current;const legacy=read('lenovo-dashboard-todos-v1',[]);write(TODO_KEY,legacy);return legacy}
 function saveTodos(items){write(TODO_KEY,items);renderTodos()}
 function makeTodoRow(item,expanded){
  const row=document.createElement('div');row.className='todo-row'+(item.done?' done':'');
@@ -135,7 +136,7 @@ const dashboard=$('dashboard');
 dashboard.addEventListener('pointerdown',e=>{
  if(e.target.closest('button,input,select,a,.overlay'))return;
  clearTimeout(longPressTimer);
- longPressTimer=setTimeout(showSettingsOnLongPress,750);
+ longPressTimer=setTimeout(()=>{suppressNextClick=true;showSettingsOnLongPress()},750);
 });
 ['pointerup','pointercancel','pointerleave'].forEach(type=>dashboard.addEventListener(type,()=>clearTimeout(longPressTimer)));
 dashboard.addEventListener('contextmenu',e=>{e.preventDefault();openSettings()});
@@ -241,7 +242,7 @@ function openWeatherDetail(){
  $('weatherDetailCurrent').innerHTML='<div class="weather-symbol">'+(weatherIcons[Number(c.weather_code)]||'☁')+'</div><div><div class="temperature">'+Math.round(Number(c.temperature_2m))+'°</div><div class="weather-description">'+(weatherText[Number(c.weather_code)]||'Počasie')+' · pocitovo '+Math.round(Number(c.apparent_temperature))+'°C</div></div>';
  const list=$('hourlyList');list.replaceChildren();
  const hourly=weatherData.hourly||{};
- let start=hourly.time?hourly.time.findIndex(t=>t>=(c.time||'')):0;if(start<0)start=0;
+ let start=hourly.time&&hourly.time.length?hourly.time.findIndex(t=>t>=(c.time||'')):0;if(start<0)start=0;
  for(let i=start;i<Math.min(start+24,hourly.time.length);i++){
   const item=document.createElement('div');item.className='hourly-item';
   const time=document.createElement('span');time.textContent=hourly.time[i].slice(11,16);
@@ -256,7 +257,7 @@ function openWeatherDetail(){
  $('weatherDetailUpdated').textContent=(Date.now()-weatherData.updatedAt>WEATHER_INTERVAL?'Neaktuálne · ':'Aktualizované · ')+formatDate(weatherData.updatedAt,{day:'numeric',month:'long'})+' o '+formatTime(weatherData.updatedAt);
  openOverlay('weatherOverlay');
 }
-$('weatherCard').addEventListener('click',openWeatherDetail);
+$('weatherCard').addEventListener('click',()=>{if(suppressNextClick){suppressNextClick=false;return}openWeatherDetail()});
 
 function nyTimeParts(){
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
@@ -313,7 +314,8 @@ function renderMarketUnavailable(message){
 async function loadMarket(force){
  if(!settings.marketApiKey){renderMarketUnavailable('Nastav API kľúč v nastaveniach');return}
  if(!navigator.onLine){renderMarketUnavailable('Offline · posledné údaje');return}
- if(!force&&!marketSession()) {if(marketData)renderMarket(marketData,false);else setMarketStatus('Trh zatvorený','delayed');return}
+ if(!force&&!marketSession()&&marketData){renderMarket(marketData,false);return}
+ if(!force&&!marketSession()&&!marketData&&lastMarketRequest){setMarketStatus('Trh zatvorený','delayed');return}
  if(Date.now()-lastMarketRequest<15000)return;
  lastMarketRequest=Date.now();
  try{
@@ -343,7 +345,7 @@ function openMarketDetail(){
  $('chartReadout').textContent='Ťukni na bod grafu pre hodnotu a dátum.';
  openOverlay('marketOverlay');
 }
-$('marketCard').addEventListener('click',openMarketDetail);
+$('marketCard').addEventListener('click',()=>{if(suppressNextClick){suppressNextClick=false;return}openMarketDetail()});
 function chartPointFromEvent(event){
  const svg=$('detailChart'),rect=svg.getBoundingClientRect();
  const x=(event.clientX-rect.left)/rect.width*(svg.viewBox.baseVal.width||640);
