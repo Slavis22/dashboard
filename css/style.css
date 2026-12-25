@@ -254,3 +254,57 @@ body.dark .toast{background:#e8e2d5;color:#30352f}
   .weather-card .forecast{padding-top:3px}
   .weather-card .forecast-day{gap:3px;padding:4px 2px}
 }
+
+
+/* Final weather-card sizing: use explicit grid rows so forecast always stays inside the tile. */
+button.widget.weather-card{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto auto auto minmax(0,1fr) auto;
+  align-content:stretch;
+  justify-items:stretch;
+  row-gap:clamp(4px,.75vh,9px);
+  min-height:0;
+  overflow:hidden;
+}
+button.widget.weather-card > .widget-heading,
+button.widget.weather-card > .weather-location,
+button.widget.weather-card > .weather-current,
+button.widget.weather-card > .weather-meta,
+button.widget.weather-card > .sun-times,
+button.widget.weather-card > .forecast,
+button.widget.weather-card > .card-foot{
+  min-height:0;
+  min-width:0;
+  margin-top:0;
+}
+button.widget.weather-card > .forecast{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr);
+  align-self:stretch;
+  height:100%;
+  padding-top:2px;
+  overflow:hidden;
+}
+button.widget.weather-card .forecast-day{
+  min-height:0;
+  height:100%;
+  padding:clamp(3px,.6vh,7px) 1px;
+  gap:clamp(2px,.45vh,5px);
+  justify-content:center;
+  overflow:hidden;
+}
+@media(max-height:520px){
+  button.widget.weather-card{row-gap:3px;padding:8px 10px}
+  button.widget.weather-card .weather-location{font-size:clamp(12px,1.7vw,17px)}
+  button.widget.weather-card .weather-current{gap:7px}
+  button.widget.weather-card .weather-symbol{font-size:clamp(26px,4vh,36px)}
+  button.widget.weather-card .temperature{font-size:clamp(30px,5vh,42px)}
+  button.widget.weather-card .weather-description{font-size:9px;margin-top:2px}
+  button.widget.weather-card .weather-meta,
+  button.widget.weather-card .sun-times{font-size:8px}
+  button.widget.weather-card .forecast-day{font-size:8px}
+  button.widget.weather-card .forecast-day strong{font-size:10px}
+  button.widget.weather-card .forecast-icon{font-size:14px}
+}
