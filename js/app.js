@@ -319,7 +319,7 @@ function renderMarketUnavailable(message){
 }
 async function loadMarket(force){
  const apiToken=BUILT_IN_ITICK_TOKEN||settings.marketApiKey;
- if(!apiToken){renderMarketUnavailable('Nastav iTick token v GitHub Secrets alebo nastaveniach');return}
+ if(!apiToken){renderMarketUnavailable('Chýba iTick token – skontroluj GitHub Secret ITICK_API_TOKEN.');$('marketApiStatus').textContent='Token sa do aplikácie nenačítal.';return}
  if(!navigator.onLine){renderMarketUnavailable('Offline · posledné údaje');return}
  if(Date.now()-lastMarketRequest<15000)return;
  lastMarketRequest=Date.now();
@@ -327,10 +327,19 @@ async function loadMarket(force){
   const headers={'accept':'application/json','token':apiToken};
   const url='https://api-free.itick.org/indices/kline?region=US&code=SPX&kType=8&limit=5';
   const statusRequest=fetch('https://api-free.itick.org/market/status?code=US',{headers:headers,cache:'no-store'}).then(r=>r.ok?r.json():null).then(r=>r&&r.code===0?r.data:null).catch(()=>null);
-  const response=await fetch(url,{headers:headers,cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
-  const data=await response.json();
+  const response=await fetch(url,{headers:headers,cache:'no-store'});
+  const responseText=await response.text();
+  let data;
+  try{data=JSON.parse(responseText)}catch(e){throw new Error('iTick vrátil neplatnú odpoveď (HTTP '+response.status+').')}
+  if(!response.ok){
+   const detail=data.msg||data.message||data.error||'Bez podrobností od servera.';
+   throw new Error('HTTP '+response.status+' – '+detail);
+  }
   marketStatusData=await statusRequest;
-  if(data.code!==0||!Array.isArray(data.data))throw new Error(data.msg||'iTick neposkytol údaje pre index SPX.');
+  if(data.code!==0||!Array.isArray(data.data)){
+   const apiCode=data.code!==undefined?' (kód '+data.code+')':'';
+   throw new Error((data.msg||'iTick neposkytol údaje pre index SPX.')+apiCode);
+  }
   const points=data.data.map(v=>({date:new Date(Number(v.t)).toISOString().slice(0,10),open:Number(v.o),high:Number(v.h),low:Number(v.l),close:Number(v.c)})).filter(v=>v.date&&Number.isFinite(v.close)).sort((a,b)=>a.date.localeCompare(b.date));
   if(!points.length)throw new Error('Prázdne trhové dáta');
   marketData={points:points,updatedAt:Date.now(),providerTime:points[points.length-1].date};
