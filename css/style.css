@@ -166,3 +166,60 @@ body.dark{
 }
 body.dark .todo-row.done .todo-text{color:#8f968a}
 body.dark .toast{background:#e8e2d5;color:#30352f}
+
+
+/* Layout correction: preserve the 2x2 dashboard and prevent weather rows from shrinking into each other. */
+.dashboard{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  grid-template-rows:repeat(2,minmax(0,1fr)) !important;
+  grid-auto-flow:row;
+}
+.weather-card{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  gap:clamp(5px,.8vw,10px);
+}
+.weather-card > .widget-heading,
+.weather-card > .weather-location,
+.weather-card > .weather-current,
+.weather-card > .weather-meta,
+.weather-card > .sun-times,
+.weather-card > .forecast,
+.weather-card > .card-foot{flex-shrink:0}
+.weather-location{
+  min-width:0;
+  line-height:1.15;
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+.weather-current{
+  flex:0 0 auto;
+  align-items:center;
+  min-height:clamp(56px,8vw,84px);
+}
+.weather-symbol{flex:0 0 auto;line-height:1}
+.weather-current > div{min-width:0}
+.weather-current .temperature{line-height:1;white-space:nowrap}
+.weather-description{line-height:1.2}
+.weather-meta,.sun-times{
+  flex:0 0 auto;
+  flex-wrap:wrap;
+  line-height:1.25;
+}
+.forecast{
+  flex:0 0 auto;
+  min-width:0;
+}
+.forecast-day{min-width:0;text-align:center}
+@media(max-width:600px){
+  .weather-location{font-size:clamp(12px,3vw,17px)}
+  .weather-current{min-height:48px}
+}
+@media(max-height:420px) and (orientation:landscape){
+  .weather-card{gap:4px}
+  .weather-current{min-height:43px}
+  .weather-meta,.sun-times{font-size:8px}
+}
