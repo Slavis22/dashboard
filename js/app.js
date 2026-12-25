@@ -136,7 +136,7 @@ const dashboard=$('dashboard');
 dashboard.addEventListener('pointerdown',e=>{
  if(e.target.closest('button,input,select,a,.overlay'))return;
  clearTimeout(longPressTimer);
- longPressTimer=setTimeout(()=>{suppressNextClick=true;showSettingsOnLongPress()},750);
+ longPressTimer=setTimeout(()=>{suppressNextClick=true;setTimeout(()=>{suppressNextClick=false},500);showSettingsOnLongPress()},750);
 });
 ['pointerup','pointercancel','pointerleave'].forEach(type=>dashboard.addEventListener(type,()=>clearTimeout(longPressTimer)));
 dashboard.addEventListener('contextmenu',e=>{e.preventDefault();openSettings()});
@@ -242,7 +242,8 @@ function openWeatherDetail(){
  $('weatherDetailCurrent').innerHTML='<div class="weather-symbol">'+(weatherIcons[Number(c.weather_code)]||'☁')+'</div><div><div class="temperature">'+Math.round(Number(c.temperature_2m))+'°</div><div class="weather-description">'+(weatherText[Number(c.weather_code)]||'Počasie')+' · pocitovo '+Math.round(Number(c.apparent_temperature))+'°C</div></div>';
  const list=$('hourlyList');list.replaceChildren();
  const hourly=weatherData.hourly||{};
- let start=hourly.time&&hourly.time.length?hourly.time.findIndex(t=>t>=(c.time||'')):0;if(start<0)start=0;
+ if(!hourly.time||!hourly.time.length){$('hourlyList').textContent='Hodinová predpoveď nie je dostupná.';openOverlay('weatherOverlay');return}
+ let start=hourly.time.findIndex(t=>t>=(c.time||''));if(start<0)start=0;
  for(let i=start;i<Math.min(start+24,hourly.time.length);i++){
   const item=document.createElement('div');item.className='hourly-item';
   const time=document.createElement('span');time.textContent=hourly.time[i].slice(11,16);
@@ -301,7 +302,7 @@ function renderMarket(data,stale){
  makeChart(marketPoints,'marketChart','chartFill','chartLine');
  $('marketUpdated').textContent=(stale?'Neaktuálne · ':'')+formatTime(data.updatedAt);
  if(!navigator.onLine)setMarketStatus('Offline','error');
- else if(marketSession())setMarketStatus(stale?'Oneskorené dáta':'Trh otvorený','open');
+ else if(marketSession())setMarketStatus(stale?'Dáta oneskorené':'Otvorený · možný sklz','open');
  else setMarketStatus(stale?'Staršie dáta':'Trh zatvorený','delayed');
 }
 function renderMarketUnavailable(message){
@@ -319,7 +320,7 @@ async function loadMarket(force){
  if(Date.now()-lastMarketRequest<15000)return;
  lastMarketRequest=Date.now();
  try{
-  const url='https://api.twelvedata.com/time_series?symbol=SPX&interval=1day&outputsize=8&timezone=America%2FNew_York&apikey='+encodeURIComponent(settings.marketApiKey);
+  const url='https://api.twelvedata.com/time_series?symbol=SPX&interval=1day&outputsize=5&timezone=America%2FNew_York&apikey='+encodeURIComponent(settings.marketApiKey);
   const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(data.status==='error'||data.code||!data.values)throw new Error(data.message||'Poskytovateľ neposkytol údaje pre SPX.');
@@ -341,7 +342,7 @@ function openMarketDetail(){
  makeChart(points,'detailChart','detailChartFill','detailChartLine');
  $('marketHigh').textContent=Number.isFinite(latest.high)?latest.high.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
  $('marketLow').textContent=Number.isFinite(latest.low)?latest.low.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
- $('marketDetailUpdated').textContent='Posledná aktualizácia '+formatDate(marketData.updatedAt,{day:'numeric',month:'long',year:'numeric'})+' o '+formatTime(marketData.updatedAt)+' · '+(marketSession()?'Trh otvorený':'Trh zatvorený');
+ $('marketDetailUpdated').textContent='Posledná dostupná seansa: '+formatDate(latest.date,{day:'numeric',month:'long',year:'numeric'})+' · načítané '+formatTime(marketData.updatedAt)+' · '+(marketSession()?'Trh otvorený':'Trh zatvorený');
  $('chartReadout').textContent='Ťukni na bod grafu pre hodnotu a dátum.';
  openOverlay('marketOverlay');
 }
