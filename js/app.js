@@ -23,6 +23,7 @@ let longPressTimer=null;
 let suppressNextClick=false;
 let lowBatteryNotified=false;
 let marketPoints=[];
+let marketStatusData=null;
 let activeDetail=null;
 let lastWeatherAt=0;
 let lastMarketAt=0;
@@ -303,6 +304,8 @@ function renderMarket(data,stale){
  $('marketUpdated').textContent=(stale?'Neaktuálne · ':'')+formatTime(data.updatedAt);
  if(!navigator.onLine)setMarketStatus('Offline · uložené','error');
  else if(stale)setMarketStatus('Dáta neaktuálne','error');
+ else if(marketStatusData&&marketStatusData.o===true)setMarketStatus('Otvorený · EOD','open');
+ else if(marketStatusData&&marketStatusData.o===false)setMarketStatus('Trh zatvorený','delayed');
  else if(marketSession())setMarketStatus('Otvorený · EOD','open');
  else setMarketStatus('Trh zatvorený','delayed');
 }
@@ -319,9 +322,12 @@ async function loadMarket(force){
  if(Date.now()-lastMarketRequest<15000)return;
  lastMarketRequest=Date.now();
  try{
-  const url='https://api.itick.org/indices/kline?region=US&code=SPX&kType=8&limit=5';
-  const response=await fetch(url,{headers:{'accept':'application/json','token':settings.marketApiKey},cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
+  const headers={'accept':'application/json','token':settings.marketApiKey};
+  const url='https://api-free.itick.org/indices/kline?region=US&code=SPX&kType=8&limit=5';
+  const statusRequest=fetch('https://api-free.itick.org/market/status?code=US',{headers:headers,cache:'no-store'}).then(r=>r.ok?r.json():null).then(r=>r&&r.code===0?r.data:null).catch(()=>null);
+  const response=await fetch(url,{headers:headers,cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
+  marketStatusData=await statusRequest;
   if(data.code!==0||!Array.isArray(data.data))throw new Error(data.msg||'iTick neposkytol údaje pre index SPX.');
   const points=data.data.map(v=>({date:new Date(Number(v.t)).toISOString().slice(0,10),open:Number(v.o),high:Number(v.h),low:Number(v.l),close:Number(v.c)})).filter(v=>v.date&&Number.isFinite(v.close)).sort((a,b)=>a.date.localeCompare(b.date));
   if(!points.length)throw new Error('Prázdne trhové dáta');
