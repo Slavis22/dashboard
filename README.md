@@ -12,7 +12,7 @@ Minimalistická PWA aplikácia pre Lenovo K6 Power / Android 7 v orientácii na 
 - Offline shell a zachovanie posledných úspešne načítaných údajov.
 
 ## Trhové dáta
-Trhový widget používa Twelve Data. Vyžaduje osobný API kľúč, ktorý sa zadáva v Nastavenia → Trhy. Bezplatný plán má limity požiadaviek a dostupnosť indexových dát sa môže líšiť podľa účtu a licencie. Aplikácia preto zobrazuje stav zdroja a čas poslednej aktualizácie; ak API neposkytne údaje, zobrazí posledné uložené hodnoty ako neaktuálne. Údaje nie sú garantovane real-time. Pred použitím skontroluj aktuálne limity a podmienky poskytovateľa na https://twelvedata.com/pricing.
+Trhový widget používa iTick. Vyžaduje osobný API kľúč, ktorý sa zadáva v Nastavenia → Trhy. Bezplatný plán má limity požiadaviek a dostupnosť indexových dát sa môže líšiť podľa účtu a licencie. Aplikácia preto zobrazuje stav zdroja a čas poslednej aktualizácie; ak API neposkytne údaje, zobrazí posledné uložené hodnoty ako neaktuálne. Údaje nie sú garantovane real-time. Pred použitím skontroluj aktuálne limity a podmienky poskytovateľa na https://twelvedata.com/pricing.
 
 ## Aktualizácia
 - Počasie: každých 30 minút.
