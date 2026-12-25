@@ -316,8 +316,6 @@ function renderMarketUnavailable(message){
 async function loadMarket(force){
  if(!settings.marketApiKey){renderMarketUnavailable('Nastav iTick token v nastaveniach');return}
  if(!navigator.onLine){renderMarketUnavailable('Offline · posledné údaje');return}
- if(!force&&!marketSession()&&marketData){renderMarket(marketData,false);return}
- if(!force&&!marketSession()&&!marketData&&lastMarketRequest){setMarketStatus('Trh zatvorený','delayed');return}
  if(Date.now()-lastMarketRequest<15000)return;
  lastMarketRequest=Date.now();
  try{
@@ -327,7 +325,7 @@ async function loadMarket(force){
   if(data.code!==0||!Array.isArray(data.data))throw new Error(data.msg||'iTick neposkytol údaje pre index SPX.');
   const points=data.data.map(v=>({date:new Date(Number(v.t)).toISOString().slice(0,10),open:Number(v.o),high:Number(v.h),low:Number(v.l),close:Number(v.c)})).filter(v=>v.date&&Number.isFinite(v.close)).sort((a,b)=>a.date.localeCompare(b.date));
   if(!points.length)throw new Error('Prázdne trhové dáta');
-  marketData={points:points,updatedAt:Date.now(),providerTime:data.values[0].datetime||null};
+  marketData={points:points,updatedAt:Date.now(),providerTime:points[points.length-1].date};
   write(MARKET_KEY,marketData);lastMarketAt=marketData.updatedAt;renderMarket(marketData,false);
   $('marketApiStatus').textContent='Denné dáta prijaté. Čas poslednej odpovede: '+formatTime(marketData.updatedAt)+'.';
  }catch(error){
