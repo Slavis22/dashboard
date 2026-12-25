@@ -308,3 +308,61 @@ button.widget.weather-card .forecast-day{
   button.widget.weather-card .forecast-day strong{font-size:10px}
   button.widget.weather-card .forecast-icon{font-size:14px}
 }
+
+
+/* Compact weather tile: seven explicit rows (including sunrise/sunset) and smaller typography. */
+button.widget.weather-card{
+  grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto !important;
+  row-gap:clamp(2px,.45vh,5px) !important;
+  padding:clamp(8px,1.1vw,13px) !important;
+}
+button.widget.weather-card > .widget-heading{font-size:clamp(8px,.72vw,10px);min-height:14px}
+button.widget.weather-card .weather-location{
+  font-size:clamp(12px,1.25vw,18px) !important;
+  line-height:1.05;
+  letter-spacing:-.02em;
+}
+button.widget.weather-card .weather-current{
+  min-height:0;
+  gap:clamp(6px,1vw,12px);
+  padding:0 !important;
+}
+button.widget.weather-card .weather-symbol{font-size:clamp(27px,3.2vw,43px) !important}
+button.widget.weather-card .temperature{font-size:clamp(32px,4vw,52px) !important;line-height:.95}
+button.widget.weather-card .weather-description{font-size:clamp(8px,.78vw,11px);margin-top:2px}
+button.widget.weather-card .weather-meta,
+button.widget.weather-card .sun-times{
+  font-size:clamp(8px,.75vw,10px) !important;
+  line-height:1.1;
+  gap:clamp(7px,1vw,12px);
+  min-height:0;
+  white-space:nowrap;
+}
+button.widget.weather-card > .forecast{
+  min-height:0;
+  height:auto;
+  padding:2px 0 0;
+  gap:3px;
+  overflow:hidden;
+}
+button.widget.weather-card .forecast-day{
+  min-height:0;
+  height:100%;
+  gap:clamp(2px,.35vh,4px);
+  padding:3px 1px;
+  font-size:clamp(8px,.7vw,10px);
+}
+button.widget.weather-card .forecast-day strong{font-size:clamp(9px,.85vw,12px)}
+button.widget.weather-card .forecast-icon{font-size:clamp(13px,1.2vw,17px)}
+button.widget.weather-card > .card-foot{font-size:8px;line-height:1}
+@media(max-height:520px){
+  button.widget.weather-card{row-gap:2px !important;padding:7px 9px !important}
+  button.widget.weather-card .weather-location{font-size:12px !important}
+  button.widget.weather-card .weather-symbol{font-size:25px !important}
+  button.widget.weather-card .temperature{font-size:31px !important}
+  button.widget.weather-card .weather-meta,
+  button.widget.weather-card .sun-times{font-size:8px !important}
+  button.widget.weather-card .forecast-day{font-size:7px}
+  button.widget.weather-card .forecast-day strong{font-size:9px}
+  button.widget.weather-card .forecast-icon{font-size:12px}
+}
