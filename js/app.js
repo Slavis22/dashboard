@@ -1,170 +1,423 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const TODO_KEY = 'lenovo-dashboard-todos-v1';
-const SETTINGS_KEY = 'lenovo-dashboard-settings-v1';
-const weekdays = ['Po','Ut','St','Št','Pi','So','Ne'];
-const months = ['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'];
-const weatherText = {0:'Jasno',1:'Prevažne jasno',2:'Polooblačno',3:'Zamračené',45:'Hmla',48:'Mrznúca hmla',51:'Mrholenie',53:'Mrholenie',55:'Silné mrholenie',61:'Slabý dážď',63:'Dážď',65:'Silný dážď',71:'Slabé sneženie',73:'Sneženie',75:'Silné sneženie',80:'Prehánky',81:'Prehánky',82:'Silné prehánky',95:'Búrka',96:'Búrka',99:'Silná búrka'};
-const weatherIcon = {0:'☀',1:'🌤',2:'⛅',3:'☁',45:'🌫',48:'🌫',51:'🌦',53:'🌦',55:'🌧',61:'🌦',63:'🌧',65:'🌧',71:'🌨',73:'❄',75:'❄',80:'🌦',81:'🌧',82:'🌧',95:'⛈',96:'⛈',99:'⛈'};
-let settings = read(SETTINGS_KEY, {});
-let selected = new Date(); selected.setHours(0,0,0,0);
-let month = new Date(selected.getFullYear(), selected.getMonth(), 1);
-let events = [];
-let googleConnected = false;
-let tokenClient = null;
-function read(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
-function write(key, value){localStorage.setItem(key, JSON.stringify(value))}
+const TODO_KEY='lenovo-dashboard-todos-v2';
+const SETTINGS_KEY='lenovo-dashboard-settings-v2';
+const WEATHER_KEY='lenovo-dashboard-weather-v1';
+const MARKET_KEY='lenovo-dashboard-market-v1';
+const WEATHER_INTERVAL=30*60*1000;
+const MARKET_INTERVAL=30*60*1000;
+const weatherText={0:'Jasno',1:'Prevažne jasno',2:'Polooblačno',3:'Zamračené',45:'Hmla',48:'Mrznúca hmla',51:'Slabé mrholenie',53:'Mrholenie',55:'Silné mrholenie',61:'Slabý dážď',63:'Dážď',65:'Silný dážď',71:'Slabé sneženie',73:'Sneženie',75:'Silné sneženie',80:'Prehánky',81:'Prehánky',82:'Silné prehánky',95:'Búrka',96:'Búrka',99:'Silná búrka'};
+const weatherIcons={0:'☀',1:'☀',2:'◐',3:'☁',45:'≋',48:'≋',51:'☂',53:'☂',55:'☂',61:'☂',63:'☂',65:'☂',71:'❄',73:'❄',75:'❄',80:'☂',81:'☂',82:'☂',95:'ϟ',96:'ϟ',99:'ϟ'};
+function read(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value===null?fallback:value}catch(e){return fallback}}
+function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
+let settings=read(SETTINGS_KEY,{});
+let weatherData=read(WEATHER_KEY,null);
+let marketData=read(MARKET_KEY,null);
+let wakeLock=null;
+let weatherTimer=null;
+let marketTimer=null;
+let detailTimer=null;
+let toastTimer=null;
+let longPressTimer=null;
+let lowBatteryNotified=false;
+let marketPoints=[];
+let activeDetail=null;
+let lastWeatherAt=0;
+let lastMarketAt=0;
+let lastInteraction=Date.now();
+let lastMarketRequest=0;
+let lastWeatherRequest=0;
+
+function showToast(message){
+ const el=$('toast');el.textContent=message;el.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+function formatTime(value){
+ if(!value)return '—';
+ const d=new Date(value);
+ return d.toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});
+}
+function formatDate(value,opts){
+ return new Date(value).toLocaleDateString('sk-SK',opts||{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function setConnection(){
+ const online=navigator.onLine;
+ $('systemConnection').textContent=online?'Online':'Offline';
+}
 function updateClock(){
- const now = new Date();
- $('clock').textContent = now.toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});
- $('dateLabel').textContent = now.toLocaleDateString('sk-SK',{weekday:'long',day:'numeric',month:'long'}).toLocaleUpperCase('sk-SK');
- $('dayLabel').textContent = now.toLocaleDateString('sk-SK',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ const now=new Date();
+ $('clock').textContent=now.toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit',hour12:false});
+ $('dateLabel').textContent=formatDate(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 }
-updateClock(); setInterval(updateClock,1000);
+updateClock();
+setInterval(updateClock,15000);
+
 function todos(){return read(TODO_KEY,[])}
+function saveTodos(items){write(TODO_KEY,items);renderTodos()}
+function makeTodoRow(item,expanded){
+ const row=document.createElement('div');row.className='todo-row'+(item.done?' done':'');
+ const check=document.createElement('input');check.type='checkbox';check.className='todo-check';check.checked=!!item.done;check.setAttribute('aria-label','Označiť úlohu ako dokončenú');
+ check.addEventListener('change',()=>{const items=todos();const target=items.find(x=>x.id===item.id);if(target)target.done=check.checked;saveTodos(items);if($('todoOverlay').hidden===false)renderAllTodos()});
+ const label=document.createElement('span');label.className='todo-text';label.textContent=item.text;
+ const del=document.createElement('button');del.type='button';del.className='delete-task';del.textContent='×';del.setAttribute('aria-label','Vymazať úlohu');
+ del.addEventListener('click',()=>{if(!window.confirm('Naozaj chceš vymazať túto úlohu?'))return;saveTodos(todos().filter(x=>x.id!==item.id));if($('todoOverlay').hidden===false)renderAllTodos()});
+ row.append(check,label,del);return row;
+}
 function renderTodos(){
- const items=todos(), list=$('todoList'), active=items.filter(x=>!x.done).length;
- $('todoCount').textContent=active; $('todoProgress').textContent=items.length?(items.length-active)+' z '+items.length+' dokončených':'Všetko začína malým krokom.';
- list.replaceChildren();
- if(!items.length){const li=document.createElement('li');li.className='empty-state';li.textContent='Zatiaľ tu nemáš žiadne úlohy.';list.append(li);return}
- items.forEach(item=>{
-  const li=document.createElement('li');li.className='todo-item'+(item.done?' done':'');
-  const cb=document.createElement('input');cb.type='checkbox';cb.checked=item.done;cb.setAttribute('aria-label','Dokončená úloha');
-  cb.addEventListener('change',()=>{const a=todos(), t=a.find(x=>x.id===item.id);if(t)t.done=cb.checked;write(TODO_KEY,a);renderTodos()});
-  const span=document.createElement('span');span.textContent=item.text;
-  const del=document.createElement('button');del.className='delete-task';del.textContent='×';del.setAttribute('aria-label','Odstrániť úlohu');
-  del.addEventListener('click',()=>{write(TODO_KEY,todos().filter(x=>x.id!==item.id));renderTodos()});
-  li.append(cb,span,del);list.append(li);
- });
+ const items=todos();const root=$('todoList');root.replaceChildren();
+ $('todoCount').textContent=items.filter(x=>!x.done).length;
+ items.slice(0,4).forEach(item=>root.append(makeTodoRow(item,false)));
+ if(items.length>4){
+  $('showAllTodos').hidden=false;
+  $('showAllTodos').textContent='Zobraziť všetky ('+items.length+')';
+ }else $('showAllTodos').hidden=true;
+ if(!items.length){const empty=document.createElement('div');empty.className='todo-row';empty.textContent='Zatiaľ bez úloh';empty.style.color='var(--muted)';root.append(empty)}
 }
-$('todoForm').addEventListener('submit',e=>{e.preventDefault();const input=$('todoInput'),value=input.value.trim();if(!value)return;const a=todos();a.unshift({id:Date.now(),text:value,done:false});write(TODO_KEY,a);input.value='';renderTodos()});
-$('clearDone').addEventListener('click',()=>{write(TODO_KEY,todos().filter(x=>!x.done));renderTodos()});
+function renderAllTodos(){
+ const root=$('allTodoList');root.replaceChildren();
+ const items=todos();
+ if(!items.length){const empty=document.createElement('p');empty.className='setting-note';empty.textContent='Zatiaľ tu nemáš žiadne úlohy.';root.append(empty);return}
+ items.forEach(item=>root.append(makeTodoRow(item,true)));
+}
+$('todoForm').addEventListener('submit',e=>{
+ e.preventDefault();const input=$('todoInput'),value=input.value.trim();if(!value)return;
+ const items=todos();items.unshift({id:Date.now()+Math.random(),text:value,done:false});
+ saveTodos(items);input.value='';input.blur();
+});
+$('showAllTodos').addEventListener('click',()=>{renderAllTodos();openOverlay('todoOverlay')});
 renderTodos();
-function keyDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function sameDay(a,b){return keyDate(a)===keyDate(b)}
-function eventDate(ev){const v=ev.start&&(ev.start.dateTime||ev.start.date);return v?keyDate(new Date(v.length===10?v+'T00:00:00':v)):''}
-function renderCalendar(){
- const y=month.getFullYear(),m=month.getMonth(),grid=$('calendarGrid');
- $('monthTitle').textContent=months[m]+' '+y;grid.replaceChildren();
- weekdays.forEach(day=>{const el=document.createElement('div');el.className='weekday';el.textContent=day;grid.append(el)});
- const first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset);
- for(let i=0;i<42;i++){
-  const d=new Date(start);d.setDate(start.getDate()+i);
-  const b=document.createElement('button');b.className='day-cell'+(d.getMonth()!==m?' muted':'')+(sameDay(d,new Date())?' today':'')+(sameDay(d,selected)?' selected':'')+(events.some(ev=>eventDate(ev)===keyDate(d))?' has-event':'');
-  b.textContent=d.getDate();b.addEventListener('click',()=>{selected=d;renderCalendar();renderEvents()});grid.append(b);
- }
- renderEvents();
-}
-function renderEvents(){
- $('eventsDate').textContent=selected.toLocaleDateString('sk-SK',{day:'numeric',month:'long'}).toLocaleUpperCase('sk-SK');
- const list=$('eventsList');list.replaceChildren();
- if(!googleConnected){const e=document.createElement('div');e.className='empty-state';e.textContent='Pre zobrazenie udalostí pripoj Google Calendar v nastaveniach.';list.append(e);return}
- const items=events.filter(ev=>eventDate(ev)===keyDate(selected)).sort((a,b)=>String(a.start.dateTime||a.start.date||'').localeCompare(String(b.start.dateTime||b.start.date||'')));
- if(!items.length){const e=document.createElement('div');e.className='empty-state';e.textContent='Na tento deň nemáš žiadne udalosti.';list.append(e);return}
- items.forEach(ev=>{const row=document.createElement('div');row.className='event-item';const time=document.createElement('span');time.className='event-time';time.textContent=ev.start.dateTime?new Date(ev.start.dateTime).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'}):'Celý deň';const title=document.createElement('span');title.className='event-title';title.textContent=ev.summary||'(Bez názvu)';row.append(time,title);list.append(row)});
-}
-$('prevMonth').addEventListener('click',()=>{month.setMonth(month.getMonth()-1);renderCalendar();if(googleConnected)fetchEvents()});
-$('nextMonth').addEventListener('click',()=>{month.setMonth(month.getMonth()+1);renderCalendar();if(googleConnected)fetchEvents()});
-$('todayBtn').addEventListener('click',()=>{selected=new Date();selected.setHours(0,0,0,0);month=new Date(selected.getFullYear(),selected.getMonth(),1);renderCalendar();if(googleConnected)fetchEvents()});
-function status(text){$('connectionStatus').textContent='● '+text}
-async function loadWeather(lat,lon){
- try{
-  $('weatherLocation').textContent='Načítavam počasie…';
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=precipitation_probability&forecast_days=1&timezone=auto';
-  const response=await fetch(url);if(!response.ok)throw new Error('Počasie sa nepodarilo načítať');
-  const data=await response.json(),c=data.current,code=c.weather_code,idx=data.hourly.time.indexOf(c.time);
-  $('temperature').textContent=Math.round(c.temperature_2m)+'°';$('weatherDescription').textContent=weatherText[code]||'Aktuálne počasie';$('weatherIcon').textContent=weatherIcon[code]||'☁';
-  $('windSpeed').textContent=Math.round(c.wind_speed_10m);$('rainChance').textContent=idx>=0?data.hourly.precipitation_probability[idx]+'%':'--';
-  $('weatherLocation').textContent='Poloha zariadenia · pocitovo '+Math.round(c.apparent_temperature)+'°C';
-  settings.coords={lat:lat,lon:lon};write(SETTINGS_KEY,settings);$('lastUpdated').textContent='Počasie aktualizované '+new Date().toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});status('Online');
- }catch(e){$('weatherDescription').textContent='Počasie nedostupné';$('weatherLocation').textContent='Skontroluj internetové pripojenie';status('Chyba počasia')}
-}
-function locate(){
- if(!navigator.geolocation){$('locationHelp').textContent='Prehliadač nepodporuje polohu.';return}
- $('locationHelp').textContent='Čakám na povolenie polohy…';
- navigator.geolocation.getCurrentPosition(p=>{$('locationHelp').textContent='Poloha úspešne získaná.';loadWeather(p.coords.latitude,p.coords.longitude)},e=>{$('locationHelp').textContent=e.code===1?'Povoľ prístup k polohe v nastaveniach prehliadača.':'Polohu sa nepodarilo získať.';if(settings.coords)loadWeather(settings.coords.lat,settings.coords.lon)},{enableHighAccuracy:false,timeout:12000,maximumAge:600000});
-}
-$('refreshWeather').addEventListener('click',locate);$('locateBtn').addEventListener('click',locate);if(settings.coords)loadWeather(settings.coords.lat,settings.coords.lon);else locate();
-function openSettings(){$('settingsModal').hidden=false;$('clientId').value=settings.clientId||'';$('apiKey').value=settings.apiKey||'';$('googleStatus').textContent=googleConnected?'Google Calendar je pripojený.':'Kalendár zatiaľ nie je pripojený.'}
-function closeSettings(){$('settingsModal').hidden=true}
-$('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);$('settingsDone').addEventListener('click',closeSettings);
-$('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
-function waitGoogle(){return new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{n++;if(window.google?.accounts?.oauth2&&window.gapi){clearInterval(timer);resolve()}else if(n>60){clearInterval(timer);reject(new Error('Google knižnice sa nenačítali.'))}},250)})}
-async function fetchEvents(){
- const start=new Date(month.getFullYear(),month.getMonth(),1),end=new Date(month.getFullYear(),month.getMonth()+1,1);
- const result=await gapi.client.calendar.events.list({calendarId:'primary',timeMin:start.toISOString(),timeMax:end.toISOString(),singleEvents:true,orderBy:'startTime',maxResults:100});
- events=result.result.items||[];renderCalendar();
-}
-async function connectGoogle(){
- const clientId=$('clientId').value.trim(),apiKey=$('apiKey').value.trim();
- if(!clientId||!apiKey){$('googleStatus').textContent='Vyplň OAuth Client ID aj API key.';return}
- settings.clientId=clientId;settings.apiKey=apiKey;write(SETTINGS_KEY,settings);$('googleStatus').textContent='Pripájam Google účet…';
- try{
-  await waitGoogle();await new Promise((resolve,reject)=>gapi.load('client',{callback:resolve,onerror:reject}));
-  await gapi.client.init({apiKey:apiKey,discoveryDocs:['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest']});
-  tokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:'https://www.googleapis.com/auth/calendar.events.readonly',callback:async response=>{
-   if(response.error){$('googleStatus').textContent='Prihlásenie sa nepodarilo: '+response.error;return}
-   try{await fetchEvents();googleConnected=true;$('googleStatus').textContent='Google Calendar je pripojený.';$('calendarSource').textContent='Google Calendar · pripojený';renderEvents()}catch(err){$('googleStatus').textContent='Chyba kalendára: '+err.message}
-  }});
-  tokenClient.requestAccessToken({prompt:'consent'});
- }catch(e){$('googleStatus').textContent=e.message||'Nepodarilo sa pripojiť Google Calendar.'}
-}
-$('connectGoogle').addEventListener('click',connectGoogle);
-$('disconnectGoogle').addEventListener('click',()=>{googleConnected=false;events=[];$('googleStatus').textContent='Google Calendar bol odpojený.';$('calendarSource').textContent='Google Calendar';renderCalendar()});
 
-const leagueSelect=$('sportsLeague');
-const leagueNames={'soccer/eng.1':'Premier League','soccer/uefa.champions':'Liga majstrov','soccer/esp.1':'La Liga','soccer/ger.1':'Bundesliga','soccer/ita.1':'Serie A','soccer/fra.1':'Ligue 1','hockey/nhl':'NHL'};
-let scoreTimer=null;
-function localSportsDate(){const d=new Date();return String(d.getFullYear())+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
-function appendTeamScore(parent,team){
- const row=document.createElement('div');row.className='score-team';
- const name=document.createElement('div');name.className='score-team-name';
- if(team.logo){const img=document.createElement('img');img.src=team.logo;img.alt='';img.loading='lazy';name.append(img)}
- const label=document.createElement('span');label.textContent=team.displayName||team.name||'Tím';name.append(label);
- const score=document.createElement('span');score.className='score-number';score.textContent=team.score??'–';
- row.append(name,score);parent.append(row);
+function openOverlay(id){
+ closeOverlays();$(id).hidden=false;activeDetail=id==='settingsOverlay'?null:id;
+ if(id==='weatherOverlay'||id==='marketOverlay'||id==='todoOverlay')resetDetailTimer();
 }
-function renderScoreEvents(eventsList){
- const root=$('sportsScores');root.replaceChildren();
- if(!eventsList.length){const empty=document.createElement('div');empty.className='empty-state sports-empty';empty.textContent='Pre túto súťaž dnes nie sú dostupné žiadne zápasy.';root.append(empty);return}
- eventsList.forEach(event=>{
-  const competition=event.competitions?.[0],teams=competition?.competitors||[];
-  const card=document.createElement('article');card.className='score-card';
-  const top=document.createElement('div');top.className='score-card-top';
-  const statusType=competition?.status?.type||event.status?.type||{};
-  const state=statusType.state||'pre';
-  const statusText=statusType.shortDetail||statusType.detail||'Naplánované';
-  const status=document.createElement('span');status.className='score-status'+(state==='in'?' live':'');status.textContent=state==='in'?'● '+statusText:statusText;
-  const time=document.createElement('span');time.textContent=event.date?new Date(event.date).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'}):'';
-  top.append(status,time);card.append(top);
-  const ordered=[...teams].sort((a,b)=>(a.homeAway==='home'?1:0)-(b.homeAway==='home'?1:0));
-  ordered.forEach(team=>appendTeamScore(card,team));
-  if(!ordered.length){const no=document.createElement('div');no.className='empty-state';no.textContent=event.name||'Zápas';card.append(no)}
-  root.append(card);
- });
+function closeOverlays(){
+ ['settingsOverlay','weatherOverlay','marketOverlay','todoOverlay'].forEach(id=>$(id).hidden=true);
+ activeDetail=null;clearTimeout(detailTimer);
 }
-async function loadSportsScores(){
- const path=leagueSelect.value;
- $('sportsLeagueName').textContent=leagueNames[path]||leagueSelect.selectedOptions[0]?.textContent||'Výsledky';
- $('scoresUpdated').textContent='Aktualizujem…';
+document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',closeOverlays));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOverlays()});
+document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.settings-page').forEach(x=>x.classList.remove('active'));
+ button.classList.add('active');$(button.getAttribute('data-tab')).classList.add('active');
+}));
+function openSettings(){
+ closeOverlays();
+ $('marketApiKey').value=settings.marketApiKey||'';
+ $('themeSelect').value=settings.theme||'auto';
+ $('systemBattery').textContent=$('batteryText').textContent;
+ $('wakeStatus').textContent=wakeLock?'Aktívny':'Podľa podpory prehliadača';
+ $('locationStatus').textContent=settings.coords?'Používa sa posledná uložená poloha.':'Poloha zatiaľ nebola načítaná.';
+ $('marketApiStatus').textContent=marketData?'Posledné dáta: '+formatTime(marketData.updatedAt):'Trhové dáta čakajú na nastavenie zdroja.';
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.settings-page').forEach(x=>x.classList.remove('active'));
+ document.querySelector('.tab[data-tab="weatherSettings"]').classList.add('active');
+ $('weatherSettings').classList.add('active');
+ openOverlay('settingsOverlay');
+}
+$('saveMarketKey').addEventListener('click',()=>{
+ settings.marketApiKey=$('marketApiKey').value.trim();write(SETTINGS_KEY,settings);
+ $('marketApiStatus').textContent=settings.marketApiKey?'API kľúč uložený v tomto zariadení.':'API kľúč bol vymazaný.';
+ if(settings.marketApiKey)loadMarket(true);
+ showToast('Nastavenie trhu uložené.');
+});
+$('themeSelect').addEventListener('change',()=>{
+ settings.theme=$('themeSelect').value;write(SETTINGS_KEY,settings);applyTheme();
+});
+$('locateBtn').addEventListener('click',()=>locate(true));
+
+function showSettingsOnLongPress(){
+ openSettings();
+}
+const dashboard=$('dashboard');
+dashboard.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button,input,select,a,.overlay'))return;
+ clearTimeout(longPressTimer);
+ longPressTimer=setTimeout(showSettingsOnLongPress,750);
+});
+['pointerup','pointercancel','pointerleave'].forEach(type=>dashboard.addEventListener(type,()=>clearTimeout(longPressTimer)));
+dashboard.addEventListener('contextmenu',e=>{e.preventDefault();openSettings()});
+
+function setFreshness(id,stale){
+ const el=$(id);el.classList.toggle('stale',!!stale);
+}
+function weatherAgeLabel(at){
+ if(!at)return 'Bez dát';
+ const age=Math.max(0,Math.round((Date.now()-at)/60000));
+ return age<1?'Aktuálne':age+' min';
+}
+function renderWeather(data,stale){
+ if(!data)return;
+ const c=data.current||{};
+ const code=Number(c.weather_code);
+ $('weatherLocation').textContent=data.city||'Vaša lokalita';
+ $('temperature').textContent=Math.round(Number(c.temperature_2m))+'°';
+ $('weatherDescription').textContent=weatherText[code]||'Aktuálne počasie';
+ $('weatherSymbol').textContent=weatherIcons[code]||'☁';
+ $('feelsLike').textContent=Math.round(Number(c.apparent_temperature))+'°C';
+ const hourly=data.hourly||{};
+ const currentTime=c.time||'';
+ let hourIndex=hourly.time?hourly.time.indexOf(currentTime):-1;
+ if(hourIndex<0&&hourly.time&&currentTime){
+  hourIndex=hourly.time.findIndex(t=>t>=currentTime);
+ }
+ $('rainChance').textContent=hourIndex>=0&&hourly.precipitation_probability?hourly.precipitation_probability[hourIndex]+' %':'—';
+ const daily=data.daily||{};
+ $('sunrise').textContent=daily.sunrise&&daily.sunrise[0]?formatTime(daily.sunrise[0]):'—';
+ $('sunset').textContent=daily.sunset&&daily.sunset[0]?formatTime(daily.sunset[0]):'—';
+ const forecast=$('forecast');forecast.replaceChildren();
+ for(let i=1;i<5;i++){
+  if(!daily.time||!daily.time[i])continue;
+  const day=document.createElement('div');day.className='forecast-day';
+  const date=document.createElement('span');date.textContent=new Date(daily.time[i]+'T12:00:00').toLocaleDateString('sk-SK',{weekday:'short'});
+  const icon=document.createElement('span');icon.className='forecast-icon';icon.textContent=weatherIcons[Number(daily.weather_code[i])]||'☁';
+  const temp=document.createElement('strong');temp.textContent=Math.round(daily.temperature_2m_max[i])+'° / '+Math.round(daily.temperature_2m_min[i])+'°';
+  const rain=document.createElement('span');rain.textContent=(daily.precipitation_probability_max&&daily.precipitation_probability_max[i]!=null?daily.precipitation_probability_max[i]+'%':'—');
+  day.append(date,icon,temp,rain);forecast.append(day);
+ }
+ $('weatherUpdated').textContent=(stale?'Neaktuálne · ':'Aktualizované · ')+formatTime(data.updatedAt);
+ setFreshness('weatherFreshness',stale);
+ applyTheme();
+}
+async function reverseGeocode(lat,lon){
  try{
-  const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+localSportsDate(),{cache:'no-store'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
+  const url='https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&localityLanguage=sk';
+  const response=await fetch(url);if(!response.ok)throw new Error('Reverse geocoding unavailable');
   const data=await response.json();
-  renderScoreEvents(data.events||[]);
-  $('scoresUpdated').textContent='Aktualizované '+new Date().toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});
+  return data.city||data.locality||data.principalSubdivision||'Vaša lokalita';
+ }catch(e){return 'Vaša lokalita'}
+}
+async function fetchWeather(lat,lon){
+ if(!navigator.onLine){if(weatherData)renderWeather(weatherData,true);return}
+ if(Date.now()-lastWeatherRequest<15000)return;
+ lastWeatherRequest=Date.now();
+ try{
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=4&timezone=auto';
+  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  const city=await reverseGeocode(lat,lon);
+  data.city=city;data.updatedAt=Date.now();data.coords={lat:lat,lon:lon};
+  weatherData=data;settings.coords=data.coords;write(WEATHER_KEY,data);write(SETTINGS_KEY,settings);
+  lastWeatherAt=data.updatedAt;renderWeather(data,false);
+  $('locationStatus').textContent='Poloha úspešne aktualizovaná: '+city+'.';
  }catch(error){
-  const root=$('sportsScores');root.replaceChildren();const msg=document.createElement('div');msg.className='empty-state sports-empty';msg.textContent='Výsledky sa nepodarilo načítať. Skús obnoviť alebo skontroluj pripojenie.';root.append(msg);
-  $('scoresUpdated').textContent='Zdroj momentálne nedostupný';
+  if(weatherData)renderWeather(weatherData,true);
+  showToast('Počasie sa nepodarilo obnoviť.');
  }
 }
-leagueSelect.addEventListener('change',loadSportsScores);
-$('refreshScores').addEventListener('click',loadSportsScores);
-loadSportsScores();
-scoreTimer=setInterval(loadSportsScores,60000);
+function locate(force){
+ if(!navigator.geolocation){if(weatherData)renderWeather(weatherData,true);$('locationStatus').textContent='Tento prehliadač nepodporuje GPS.';return}
+ if(!navigator.onLine){if(weatherData)renderWeather(weatherData,true);return}
+ if(!force&&settings.coords&&Date.now()-lastWeatherAt<WEATHER_INTERVAL){renderWeather(weatherData,false);return}
+ navigator.geolocation.getCurrentPosition(position=>{
+  fetchWeather(position.coords.latitude,position.coords.longitude);
+ },error=>{
+  if(settings.coords)fetchWeather(settings.coords.lat,settings.coords.lon);
+  else if(weatherData)renderWeather(weatherData,true);
+  $('locationStatus').textContent='GPS nie je dostupná. Používam poslednú známu polohu, ak existuje.';
+ },{enableHighAccuracy:false,timeout:12000,maximumAge:WEATHER_INTERVAL});
+}
+function applyTheme(){
+ let theme=settings.theme||'auto';
+ if(theme==='auto'){
+  const daily=weatherData&&weatherData.daily;
+  if(daily&&daily.sunrise&&daily.sunset&&daily.sunrise[0]&&daily.sunset[0]){
+   const now=new Date();
+   const sunrise=new Date(daily.sunrise[0]),sunset=new Date(daily.sunset[0]);
+   theme=now>=sunrise&&now<sunset?'light':'dark';
+  }else{
+   const hour=new Date().getHours();theme=hour>=7&&hour<19?'light':'dark';
+  }
+ }
+ document.body.classList.toggle('dark',theme==='dark');
+ document.querySelector('meta[name="theme-color"]').setAttribute('content',theme==='dark'?'#242724':'#eee7da');
+}
+function openWeatherDetail(){
+ if(!weatherData){showToast('Údaje o počasí zatiaľ nie sú dostupné.');return}
+ const c=weatherData.current||{};
+ $('weatherDetailTitle').textContent=weatherData.city||'Počasie';
+ $('weatherDetailCurrent').innerHTML='<div class="weather-symbol">'+(weatherIcons[Number(c.weather_code)]||'☁')+'</div><div><div class="temperature">'+Math.round(Number(c.temperature_2m))+'°</div><div class="weather-description">'+(weatherText[Number(c.weather_code)]||'Počasie')+' · pocitovo '+Math.round(Number(c.apparent_temperature))+'°C</div></div>';
+ const list=$('hourlyList');list.replaceChildren();
+ const hourly=weatherData.hourly||{};
+ let start=hourly.time?hourly.time.findIndex(t=>t>=(c.time||'')):0;if(start<0)start=0;
+ for(let i=start;i<Math.min(start+24,hourly.time.length);i++){
+  const item=document.createElement('div');item.className='hourly-item';
+  const time=document.createElement('span');time.textContent=hourly.time[i].slice(11,16);
+  const icon=document.createElement('span');icon.className='hour-icon';icon.textContent=weatherIcons[Number(hourly.weather_code[i])]||'☁';
+  const temp=document.createElement('strong');temp.textContent=Math.round(hourly.temperature_2m[i])+'°';
+  const feel=document.createElement('span');feel.textContent='Pocit '+Math.round(hourly.apparent_temperature[i])+'°';
+  const rain=document.createElement('span');rain.textContent=(hourly.precipitation_probability[i]||0)+' %';
+  item.append(time,icon,temp,feel,rain);list.append(item);
+ }
+ const daily=weatherData.daily||{};
+ $('weatherDetailSun').textContent='Východ '+(daily.sunrise?formatTime(daily.sunrise[0]):'—')+' · Západ '+(daily.sunset?formatTime(daily.sunset[0]):'—');
+ $('weatherDetailUpdated').textContent=(Date.now()-weatherData.updatedAt>WEATHER_INTERVAL?'Neaktuálne · ':'Aktualizované · ')+formatDate(weatherData.updatedAt,{day:'numeric',month:'long'})+' o '+formatTime(weatherData.updatedAt);
+ openOverlay('weatherOverlay');
+}
+$('weatherCard').addEventListener('click',openWeatherDetail);
 
-window.addEventListener('online',()=>{status('Online');loadSportsScores()});window.addEventListener('offline',()=>status('Offline'));
-renderCalendar();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+function nyTimeParts(){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+ const out={};parts.forEach(p=>out[p.type]=p.value);return out;
+}
+function marketSession(){
+ try{
+  const p=nyTimeParts(),day=['Mon','Tue','Wed','Thu','Fri'].indexOf(p.weekday);
+  const mins=Number(p.hour)*60+Number(p.minute);
+  return day>=0&&mins>=570&&mins<960;
+ }catch(e){return false}
+}
+function setMarketStatus(label,type){
+ const el=$('marketState');el.textContent='● '+label;el.className='market-state'+(type?' '+type:'');
+}
+function makeChart(points,chartId,fillId,lineId){
+ const svg=$(chartId),fill=$(fillId),line=$(lineId);
+ if(!points||points.length<2){fill.setAttribute('d','');line.setAttribute('d','');return}
+ const vals=points.map(p=>Number(p.close)).filter(Number.isFinite);
+ if(vals.length<2){fill.setAttribute('d','');line.setAttribute('d','');return}
+ const min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),range=max-min||1;
+ const width=svg.viewBox.baseVal.width||320,height=svg.viewBox.baseVal.height||105;
+ const coords=vals.map((v,i)=>({x:8+i*(width-16)/(vals.length-1),y:height-10-((v-min)/range)*(height-22)}));
+ let path='M '+coords.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' L ');
+ line.setAttribute('d',path);
+ fill.setAttribute('d',path+' L '+coords[coords.length-1].x+' '+(height-4)+' L '+coords[0].x+' '+(height-4)+' Z');
+}
+function normalizeMarketValues(values){
+ return (values||[]).map(v=>({date:v.datetime||v.date,open:Number(v.open),high:Number(v.high),low:Number(v.low),close:Number(v.close)}))
+  .filter(v=>v.date&&Number.isFinite(v.close)).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function renderMarket(data,stale){
+ if(!data||!data.points||!data.points.length)return;
+ marketPoints=data.points;
+ const latest=marketPoints[marketPoints.length-1],previous=marketPoints.length>1?marketPoints[marketPoints.length-2]:latest;
+ const change=latest.close-previous.close,pct=previous.close?change/previous.close*100:0;
+ $('marketValue').textContent=latest.close.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('marketChange').textContent=(change>=0?'+':'')+change.toFixed(2)+' ('+(pct>=0?'+':'')+pct.toFixed(2)+'%)';
+ $('marketChange').className='market-change '+(change>=0?'up':'down');
+ $('marketCard').classList.toggle('down',change<0);
+ makeChart(marketPoints,'marketChart','chartFill','chartLine');
+ $('marketUpdated').textContent=(stale?'Neaktuálne · ':'')+formatTime(data.updatedAt);
+ if(!navigator.onLine)setMarketStatus('Offline','error');
+ else if(marketSession())setMarketStatus(stale?'Oneskorené dáta':'Trh otvorený','open');
+ else setMarketStatus(stale?'Staršie dáta':'Trh zatvorený','delayed');
+}
+function renderMarketUnavailable(message){
+ if(marketData)renderMarket(marketData,true);
+ else{
+  $('marketValue').textContent='—';$('marketChange').textContent=message||'Vyžaduje sa API kľúč';
+  $('marketUpdated').textContent='Zdroj: Twelve Data';setMarketStatus('Nedostupné','error');
+ }
+}
+async function loadMarket(force){
+ if(!settings.marketApiKey){renderMarketUnavailable('Nastav API kľúč v nastaveniach');return}
+ if(!navigator.onLine){renderMarketUnavailable('Offline · posledné údaje');return}
+ if(!force&&!marketSession()) {if(marketData)renderMarket(marketData,false);else setMarketStatus('Trh zatvorený','delayed');return}
+ if(Date.now()-lastMarketRequest<15000)return;
+ lastMarketRequest=Date.now();
+ try{
+  const url='https://api.twelvedata.com/time_series?symbol=SPX&interval=1day&outputsize=8&timezone=America%2FNew_York&apikey='+encodeURIComponent(settings.marketApiKey);
+  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(data.status==='error'||data.code||!data.values)throw new Error(data.message||'Poskytovateľ neposkytol údaje pre SPX.');
+  const points=normalizeMarketValues(data.values);
+  if(!points.length)throw new Error('Prázdne trhové dáta');
+  marketData={points:points,updatedAt:Date.now(),providerTime:data.values[0].datetime||null};
+  write(MARKET_KEY,marketData);lastMarketAt=marketData.updatedAt;renderMarket(marketData,false);
+  $('marketApiStatus').textContent='Údaje prijaté. Čas poslednej odpovede: '+formatTime(marketData.updatedAt)+'.';
+ }catch(error){
+  renderMarketUnavailable(error.message||'Trhové dáta sa nepodarilo načítať.');
+  $('marketApiStatus').textContent=error.message||'API nedostupné.';
+ }
+}
+function openMarketDetail(){
+ if(!marketData||!marketData.points||!marketData.points.length){showToast('Trhové údaje nie sú dostupné. Nastav API kľúč v nastaveniach.');return}
+ const points=marketData.points,latest=points[points.length-1],prev=points.length>1?points[points.length-2]:latest;
+ const pct=prev.close?(latest.close-prev.close)/prev.close*100:0;
+ $('marketDetailCurrent').innerHTML='<strong>'+latest.close.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong><span class="'+(pct>=0?'up':'down')+'">'+(pct>=0?'+':'')+pct.toFixed(2)+'%</span>';
+ makeChart(points,'detailChart','detailChartFill','detailChartLine');
+ $('marketHigh').textContent=Number.isFinite(latest.high)?latest.high.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
+ $('marketLow').textContent=Number.isFinite(latest.low)?latest.low.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
+ $('marketDetailUpdated').textContent='Posledná aktualizácia '+formatDate(marketData.updatedAt,{day:'numeric',month:'long',year:'numeric'})+' o '+formatTime(marketData.updatedAt)+' · '+(marketSession()?'Trh otvorený':'Trh zatvorený');
+ $('chartReadout').textContent='Ťukni na bod grafu pre hodnotu a dátum.';
+ openOverlay('marketOverlay');
+}
+$('marketCard').addEventListener('click',openMarketDetail);
+function chartPointFromEvent(event){
+ const svg=$('detailChart'),rect=svg.getBoundingClientRect();
+ const x=(event.clientX-rect.left)/rect.width*(svg.viewBox.baseVal.width||640);
+ const count=marketPoints.length;if(!count)return;
+ const index=Math.max(0,Math.min(count-1,Math.round((x-8)/( (svg.viewBox.baseVal.width||640)-16)*(count-1))));
+ const point=marketPoints[index];
+ $('chartReadout').textContent=formatDate(point.date,{day:'numeric',month:'short',year:'numeric'})+' · '+point.close.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+$('detailChart').addEventListener('click',chartPointFromEvent);
+$('detailChart').addEventListener('touchend',e=>{if(e.changedTouches&&e.changedTouches[0])chartPointFromEvent(e.changedTouches[0])},{passive:true});
+
+function resetDetailTimer(){
+ clearTimeout(detailTimer);lastInteraction=Date.now();
+ if(activeDetail&&activeDetail!=='settingsOverlay')detailTimer=setTimeout(()=>{closeOverlays();},60000);
+}
+['pointerdown','keydown','touchstart'].forEach(type=>document.addEventListener(type,()=>{if(activeDetail&&activeDetail!=='settingsOverlay')resetDetailTimer()},{passive:true}));
+document.querySelectorAll('.detail-dialog').forEach(el=>el.addEventListener('click',resetDetailTimer));
+
+async function updateBattery(){
+ if(!navigator.getBattery){$('batteryText').textContent='Batéria —';$('systemBattery').textContent='API nepodporované';return}
+ try{
+  const battery=await navigator.getBattery();
+  const update=()=>{
+   const level=Math.round(battery.level*100),charging=battery.charging;
+   $('batteryText').textContent=level+' %'+(charging?' · Nabíja sa':'');
+   $('batteryIcon').textContent=charging?'⚡':level>60?'▰':level>30?'▱':'▱';
+   $('battery').classList.toggle('low',level<30&&!charging);
+   $('battery').classList.toggle('charging',charging);
+   $('systemBattery').textContent=level+' %'+(charging?' · Nabíja sa':'');
+   if(level<30&&!charging&&!lowBatteryNotified){showToast('Batéria telefónu klesla pod 30 %.');lowBatteryNotified=true}
+   if(level>=30||charging)lowBatteryNotified=false;
+  };
+  update();battery.addEventListener('levelchange',update);battery.addEventListener('chargingchange',update);
+ }catch(e){$('batteryText').textContent='Batéria —';$('systemBattery').textContent='Nedostupný'}
+}
+async function requestWakeLock(){
+ if(!navigator.wakeLock||!navigator.wakeLock.request){
+  $('wakeStatus').textContent='Nepodporované – použi systémové nastavenie';
+  return;
+ }
+ try{
+  wakeLock=await navigator.wakeLock.request('screen');
+  $('wakeStatus').textContent='Aktívny';
+  wakeLock.addEventListener('release',()=>{$('wakeStatus').textContent='Uvoľnený'});
+ }catch(e){$('wakeStatus').textContent='Nepodarilo sa aktivovať'}
+}
+$('wakeRetry').addEventListener('click',requestWakeLock);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!wakeLock)requestWakeLock();refreshIfNeeded()}});
+function refreshIfNeeded(){
+ if(!navigator.onLine){if(weatherData)renderWeather(weatherData,true);if(marketData)renderMarket(marketData,true);return}
+ if(weatherData&&settings.coords&&Date.now()-weatherData.updatedAt<WEATHER_INTERVAL)renderWeather(weatherData,false);
+ else if(settings.coords)fetchWeather(settings.coords.lat,settings.coords.lon);
+ else locate(false);
+ if(Date.now()-lastMarketAt>=MARKET_INTERVAL)loadMarket(false);
+}
+window.addEventListener('online',()=>{setConnection();refreshIfNeeded();showToast('Internetové pripojenie obnovené.')});
+window.addEventListener('offline',()=>{setConnection();if(weatherData)renderWeather(weatherData,true);if(marketData)renderMarket(marketData,true);showToast('Offline – zobrazujú sa posledné dostupné údaje.')});
+
+function initialize(){
+ setConnection();
+ if(weatherData){renderWeather(weatherData,Date.now()-weatherData.updatedAt>WEATHER_INTERVAL);lastWeatherAt=weatherData.updatedAt}
+ if(settings.coords)locate(false);else locate(false);
+ if(marketData){renderMarket(marketData,Date.now()-marketData.updatedAt>MARKET_INTERVAL);lastMarketAt=marketData.updatedAt}
+ else renderMarketUnavailable('Nastav API kľúč v nastaveniach');
+ loadMarket(false);
+ applyTheme();
+ updateBattery();
+ requestWakeLock();
+ weatherTimer=setInterval(()=>{if(settings.coords)fetchWeather(settings.coords.lat,settings.coords.lon);else locate(false)},WEATHER_INTERVAL);
+ marketTimer=setInterval(()=>loadMarket(false),MARKET_INTERVAL);
+ setInterval(()=>{if((settings.theme||'auto')==='auto')applyTheme()},60000);
+ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ }
+}
+initialize();
 })();
