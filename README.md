@@ -1,36 +1,39 @@
-# Lenovo Dashboard 1.0
+# Lenovo Dashboard
 
-Jednoduchá PWA aplikácia pre starší Android mobil v orientácii na šírku.
+Minimalistická PWA aplikácia pre Lenovo K6 Power / Android 7 v orientácii na šírku.
 
 ## Funkcie
-- Digitálne hodiny a dátum podľa zariadenia.
-- Aktuálne počasie podľa GPS cez Open-Meteo (bez API kľúča).
-- To-do list uložený lokálne v prehliadači.
-- Mesačný kalendár a čítanie udalostí z Google Calendar.
-- Športový panel s výsledkami futbalových súťaží a NHL; automatická aktualizácia každých 60 sekúnd cez verejné ESPN scoreboard endpointy.
-- Základný offline cache shell cez service worker.
+- Digitálne 24-hodinové hodiny a slovenský dátum.
+- Počasie cez Open-Meteo, GPS poloha, 4-dňová predpoveď a 24-hodinový detail.
+- To-do list uložený v localStorage; štyri úlohy na hlavnej obrazovke, rozšírený zoznam a potvrdenie pred vymazaním.
+- S&P 500 s týždenným grafom, denným maximom/minimom a dotykovým odčítaním bodov.
+- Svetlý Warm Sand a tmavý Warm Charcoal režim; automatické prepínanie podľa východu a západu slnka.
+- Indikátor batérie a pokus o udržanie displeja zapnutého, ak ich prehliadač podporuje.
+- Offline shell a zachovanie posledných úspešne načítaných údajov.
 
-## Nasadenie cez GitHub Pages
-1. Otvor **Settings → Pages** v tomto repozitári.
-2. V časti **Build and deployment** vyber **Deploy from a branch**.
-3. Vyber branch **main** a folder **/(root)**, potom klikni **Save**.
-4. Po dokončení publikovania otvor zobrazenú HTTPS adresu na Lenovo.
-5. V Chrome povoľ polohu a zvoľ **Add to Home screen / Install app**.
+## Trhové dáta
+Trhový widget používa Twelve Data. Vyžaduje osobný API kľúč, ktorý sa zadáva v Nastavenia → Trhy. Bezplatný plán má limity požiadaviek a dostupnosť indexových dát sa môže líšiť podľa účtu a licencie. Aplikácia preto zobrazuje stav zdroja a čas poslednej aktualizácie; ak API neposkytne údaje, zobrazí posledné uložené hodnoty ako neaktuálne. Údaje nie sú garantovane real-time. Pred použitím skontroluj aktuálne limity a podmienky poskytovateľa na https://twelvedata.com/pricing.
 
-## Google Calendar – jednorazové nastavenie
-1. V Google Cloud Console vytvor projekt a povoľ **Google Calendar API**.
-2. Nakonfiguruj OAuth consent screen. Ak je aplikácia v režime Testing, pridaj svoj Google účet medzi test users.
-3. Vytvor OAuth Client ID typu **Web application**.
-4. Do Authorized JavaScript origins pridaj presnú HTTPS doménu GitHub Pages, napr. `https://USERNAME.github.io` (bez cesty repozitára).
-5. Vytvor API key a obmedz ho na Google Calendar API a svoju GitHub Pages doménu cez HTTP referrers.
-6. V dashboarde otvor ⚙, vlož Client ID a API key a stlač **Pripojiť Google účet**.
+## Aktualizácia
+- Počasie: každých 30 minút.
+- S&P 500: každých 30 minút, počas obchodnej seansy USA.
+- Po návrate do aplikácie sa kontroluje aktuálnosť údajov.
+- Service worker ukladá iba aplikačný shell; posledné dátové odpovede sa uchovávajú lokálne.
 
-Aplikácia používa scope `calendar.events.readonly`. Nikdy nevkladaj client secret do frontendovej aplikácie.
+## Inštalácia cez GitHub Pages
+1. V repozitári otvor Settings → Pages.
+2. Vyber Deploy from a branch, branch `main`, folder `/(root)`.
+3. Po publikovaní otvor HTTPS adresu na zariadení.
+4. V Chrome povoľ polohu a zvoľ Add to Home screen / Install app.
+5. Pre stále zapnutú obrazovku nastav podľa možností Androidu aj systémové nastavenie displeja.
 
-## Poznámky
-- Počasie, Google Calendar a športové výsledky potrebujú internet.
-- Športový panel používa neoficiálne, nedokumentované ESPN endpointy. Dostupnosť a pokrytie súťaží sa môžu meniť; slovenská a česká domáca liga zatiaľ nie sú v predvolených možnostiach.
-- Poloha sa vyžiada cez systémové povolenie prehliadača.
-- Úlohy sa ukladajú iba v danom prehliadači/zariadení; vymazanie dát prehliadača ich môže odstrániť.
-- Kalendár zobrazuje udalosti z primárneho Google kalendára v práve zobrazenom mesiaci.
-- Pri trvalom zobrazení používaj kvalitnú nabíjačku a kontroluj prehrievanie batérie.
+## Android 7 – známe obmedzenia
+- Wake Lock API nemusí byť dostupné; webová aplikácia nevie garantovať zabránenie uspaniu.
+- Battery Status API môže byť v prehliadači zablokované alebo nepodporované.
+- Webová aplikácia nemá všeobecné oprávnenie meniť systémový jas.
+- GPS vyžaduje HTTPS a súhlas používateľa.
+- Automatický režim používa lokálne časy východu/západu slnka z Open-Meteo.
+- Na cieľovom telefóne je potrebné otestovať CSS viewport, výkon a správanie PWA.
+
+## Vývoj
+Projekt používa čisté HTML, CSS a JavaScript bez frameworkov a bez externých JavaScript knižníc.
