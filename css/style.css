@@ -1,6 +1,168 @@
-:root{color-scheme:dark;--bg:#0b1220;--panel:#172438;--line:#2a3b52;--text:#edf3fb;--muted:#91a2b9;--accent:#79a9ff;--green:#57d6a0;--danger:#ff8c8c;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#152743 0,transparent 42%),var(--bg);color:var(--text)}button,input{font:inherit}.dashboard{width:min(1200px,100%);margin:auto;padding:22px 26px 14px}.topbar,.brand,.top-right,.weather-heading,.weather-meta,.panel-heading,.calendar-toolbar,.events-heading,.footer,.modal-heading,.button-row,.todo-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}.topbar{margin-bottom:17px}.brand{justify-content:flex-start}.brand-mark{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#8ab5ff,#477fe0);color:#071426;font-size:21px;font-weight:900}.brand strong,.brand small{display:block;letter-spacing:.13em}.brand strong{font-size:11px}.brand small{font-size:8px;color:var(--muted);margin-top:3px}.status,.footer,.calendar-source,.help-text{font-size:10px;color:var(--muted)}.icon-btn{width:35px;height:35px;border:1px solid var(--line);border-radius:11px;background:#121d2e;color:var(--text);cursor:pointer}.panel{background:linear-gradient(145deg,rgba(23,36,56,.98),rgba(17,28,44,.98));border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px #0002}.hero{display:grid;grid-template-columns:1fr 1fr;min-height:174px;padding:22px 26px;margin-bottom:15px;gap:25px}.clock-block{display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line)}.eyebrow{font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--muted)}.clock{font-size:clamp(48px,8vw,76px);line-height:1.04;font-weight:750;letter-spacing:-.065em;font-variant-numeric:tabular-nums;margin:4px 0}.clock-sub{font-size:12px;color:#b1bfd1}.weather-block{display:flex;flex-direction:column;justify-content:center;min-width:0}.weather-icon{font-size:27px}.weather-main{display:flex;align-items:center;gap:15px;margin:2px 0 7px}.temperature{font-size:48px;line-height:1;font-weight:700;letter-spacing:-.06em}.weather-main strong,.weather-main small{display:block}.weather-main strong{font-size:13px}.weather-main small{font-size:10px;color:var(--muted);margin-top:4px}.weather-meta{justify-content:flex-start;gap:16px;font-size:10px;color:var(--muted)}.weather-meta b{color:var(--text)}.text-btn{border:0;background:none;color:var(--accent);font-size:10px;padding:4px;cursor:pointer}.content-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:15px}.todo-panel,.calendar-panel{padding:18px 20px;min-height:370px}.panel-heading{margin-bottom:15px}.panel-heading h2,.modal-heading h2{font-size:19px;letter-spacing:-.03em;margin:4px 0 0}.count{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#253b5b;color:#a9caff;font-size:10px}.heading-icon{width:33px;height:33px;border:1px solid var(--line);border-radius:11px;display:grid;place-items:center;color:var(--accent)}.todo-form{display:flex;gap:7px;margin-bottom:10px}.todo-form input,.settings-input{min-width:0;width:100%;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:var(--text);outline:none;padding:11px 12px;font-size:12px}.todo-form button{width:40px;flex:none;border:0;border-radius:10px;background:var(--accent);color:#081426;font-size:23px;cursor:pointer}.todo-list{list-style:none;padding:0;margin:0;max-height:190px;overflow:auto}.todo-item{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid #263449;font-size:12px}.todo-item input{accent-color:var(--accent);width:15px;height:15px}.todo-item span{flex:1;overflow-wrap:anywhere}.todo-item.done span{text-decoration:line-through;color:#718198}.delete-task{border:0;background:none;color:#718198;cursor:pointer;font-size:16px}.todo-footer{margin-top:12px;color:var(--muted);font-size:9px}.empty-state{color:var(--muted);font-size:11px;padding:16px 3px}.calendar-toolbar{justify-content:flex-start;margin-bottom:10px}.calendar-toolbar strong{font-size:12px;min-width:105px}.month-arrow{border:1px solid var(--line);background:#0e1929;color:var(--text);width:27px;height:27px;border-radius:8px;font-size:18px;cursor:pointer}.today-btn{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--accent);border-radius:7px;padding:5px 9px;font-size:9px;cursor:pointer}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.weekday,.day-cell{display:grid;place-items:center;min-height:26px;font-size:10px}.weekday{color:var(--muted);font-size:9px}.day-cell{border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);cursor:pointer;position:relative}.day-cell.muted{color:#53647b}.day-cell.today{border-color:#6e9de9;color:#a9caff}.day-cell.selected{background:#345b94;color:white}.day-cell.has-event:after{content:"";position:absolute;bottom:2px;width:3px;height:3px;border-radius:50%;background:var(--green)}.events-heading{margin-top:12px;margin-bottom:5px}.events-list{max-height:85px;overflow:auto}.event-item{display:flex;align-items:center;gap:9px;padding:7px 2px;border-top:1px solid #263449}.event-time{font-size:10px;color:var(--accent);min-width:43px}.event-title{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.footer{padding:13px 3px 0;letter-spacing:.08em}.footer b{color:#91a2b9}.modal-backdrop{position:fixed;inset:0;background:#030811c9;display:grid;place-items:center;padding:15px;z-index:10}.modal-backdrop[hidden]{display:none}.settings-modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:#111d2e;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 20px 70px #0008}.setting-section{border-top:1px solid var(--line);padding:14px 0}.setting-section h3{font-size:13px;margin:0 0 6px}.setting-section p{font-size:10px;line-height:1.5;color:var(--muted)}.setting-section label{display:block;font-size:10px;color:#c4d0df;margin:10px 0 5px}.settings-input{padding:10px}.primary-btn,.secondary-btn{border:0;border-radius:9px;padding:9px 12px;font-size:10px;cursor:pointer}.primary-btn{background:var(--accent);color:#081426;font-weight:700}.secondary-btn{background:#24354d;color:var(--text)}.button-row{justify-content:flex-start;flex-wrap:wrap;margin-top:10px}.setup-link{display:inline-block;margin-top:9px;color:var(--accent);font-size:10px;text-decoration:none}.modal-actions{display:flex;justify-content:flex-end}.help-text{display:block;margin-top:8px;line-height:1.5}
-@media(max-width:650px){.dashboard{padding:12px}.hero{padding:15px;gap:12px;min-height:135px;margin-bottom:10px}.clock{font-size:clamp(37px,10vw,56px)}.temperature{font-size:36px}.weather-main{gap:8px}.weather-main strong{font-size:10px}.weather-main small{font-size:9px}.weather-meta{gap:8px;font-size:8px;flex-wrap:wrap}.content-grid{grid-template-columns:1fr;gap:10px}.todo-panel,.calendar-panel{padding:14px;min-height:0}.todo-list{max-height:125px}.calendar-grid{gap:2px}.day-cell,.weekday{min-height:24px}.events-list{max-height:75px}}
-@media(orientation:landscape) and (max-height:500px){.dashboard{padding:8px 14px}.topbar{margin-bottom:7px}.hero{min-height:112px;padding:10px 17px;margin-bottom:8px}.clock{font-size:48px}.temperature{font-size:34px}.content-grid{grid-template-columns:.92fr 1.08fr;gap:8px}.todo-panel,.calendar-panel{padding:11px 13px;min-height:245px}.panel-heading{margin-bottom:8px}.panel-heading h2{font-size:15px}.todo-list{max-height:90px}.weekday,.day-cell{min-height:19px;font-size:9px}.events-list{max-height:49px}.events-heading{margin-top:6px}.footer{padding-top:6px}}
-.sports-panel{margin-top:15px;padding:18px 20px}.sports-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.sports-heading h2{font-size:19px;letter-spacing:-.03em;margin:4px 0 0}.sports-controls{display:flex;align-items:center;gap:8px}.sports-controls select{max-width:190px;background:#0d1726;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:10px}.sports-meta{display:flex;justify-content:space-between;gap:8px;margin:12px 0 6px;color:var(--muted);font-size:9px}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff626d;vertical-align:middle;box-shadow:0 0 0 3px #ff626d22}.sports-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.score-card{border:1px solid var(--line);border-radius:10px;background:#101b2b;padding:10px 12px;min-width:0}.score-card-top{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:9px;margin-bottom:8px}.score-status.live{color:#ff858c;font-weight:800}.score-team{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:3px 0;font-size:11px}.score-team-name{display:flex;align-items:center;gap:7px;min-width:0}.score-team-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.score-team img{width:18px;height:18px;object-fit:contain}.score-number{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}.score-card-link{display:block;color:inherit;text-decoration:none}.sports-footnote{font-size:9px;color:var(--muted);margin-top:10px}.sports-empty{grid-column:1/-1}
-@media(max-width:650px){.sports-panel{margin-top:10px;padding:14px}.sports-heading{align-items:flex-start}.sports-heading h2{font-size:16px}.sports-controls{gap:4px}.sports-controls select{max-width:145px;padding:7px 6px;font-size:9px}.sports-scores{grid-template-columns:1fr}.sports-meta{font-size:8px}}
-@media(orientation:landscape) and (max-height:500px){.sports-panel{margin-top:8px;padding:10px 13px}.sports-heading h2{font-size:15px}.sports-meta{margin:6px 0}.sports-scores{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.score-card{padding:7px 9px}.score-team{font-size:10px}.sports-footnote{margin-top:5px}}
+:root{
+  color-scheme:light;
+  --bg:#eee7da;--card:#faf7f0;--card-soft:#f3eee4;--text:#343b32;--muted:#858a7d;
+  --sage:#87977d;--sage-dark:#687b61;--line:#e4ddcf;--shadow:0 5px 18px rgba(72,65,49,.08);
+  --green:#54875c;--red:#bd655b;--offline:#b98242;
+  font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input,select{font:inherit}
+button{color:inherit}
+.dashboard{
+  width:100%;height:100vh;height:100dvh;min-height:0;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:clamp(7px,1.3vw,16px);padding:clamp(8px,1.5vw,18px);
+}
+.widget{
+  position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:clamp(12px,1.5vw,20px);
+  background:var(--card);box-shadow:var(--shadow);padding:clamp(12px,2vw,24px);
+}
+button.widget{display:flex;flex-direction:column;text-align:left;width:100%;cursor:pointer;appearance:none}
+.widget-heading{display:flex;align-items:center;gap:8px;min-height:20px;font-size:clamp(9px,.9vw,12px);font-weight:750;letter-spacing:.13em;color:var(--muted);flex:none}
+.line-icon{font-size:clamp(16px,1.5vw,21px);line-height:1;color:var(--sage);font-weight:400;letter-spacing:0}
+.clock-card{display:flex;flex-direction:column}
+.clock-content{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;padding:4px}
+.clock{font-size:clamp(54px,9vw,132px);line-height:1;font-weight:400;letter-spacing:-.065em;font-variant-numeric:tabular-nums;color:var(--sage-dark);white-space:nowrap}
+.date-label{margin-top:clamp(8px,1.3vw,17px);font-size:clamp(11px,1.35vw,19px);font-weight:500;text-align:center;text-transform:capitalize;color:var(--text)}
+.battery{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--muted);font-size:clamp(10px,.95vw,13px);font-variant-numeric:tabular-nums}
+.battery.low{color:var(--red)}
+.battery.charging{color:var(--sage-dark)}
+.weather-card{gap:clamp(5px,.8vw,10px)}
+.freshness{margin-left:auto;color:var(--sage);font-size:9px}
+.freshness.stale{color:var(--offline)}
+.weather-location{font-size:clamp(16px,1.8vw,25px);font-weight:650;letter-spacing:-.025em;margin-top:clamp(3px,.5vw,7px)}
+.weather-current{display:flex;align-items:center;gap:clamp(12px,2vw,25px);min-height:0}
+.weather-symbol{font-size:clamp(35px,5vw,68px);color:var(--sage);line-height:1}
+.temperature{font-size:clamp(38px,5.6vw,76px);line-height:1;font-weight:400;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.weather-description{font-size:clamp(10px,1vw,14px);color:var(--muted);margin-top:5px}
+.weather-meta,.sun-times{display:flex;align-items:center;gap:clamp(10px,2vw,24px);font-size:clamp(9px,.95vw,13px);color:var(--muted)}
+.weather-meta b,.sun-times b{color:var(--text);font-weight:600}
+.sun-times{justify-content:flex-start}
+.forecast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:auto;padding-top:clamp(4px,.8vw,10px)}
+.forecast-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:clamp(5px,.7vw,9px) 2px;background:var(--card-soft);border-radius:9px;font-size:clamp(9px,.9vw,12px);color:var(--muted)}
+.forecast-day strong{font-size:clamp(11px,1.1vw,15px);font-weight:650;color:var(--text)}
+.forecast-day .forecast-icon{font-size:clamp(15px,1.5vw,20px);color:var(--sage)}
+.card-foot{font-size:clamp(8px,.75vw,10px);color:var(--muted);text-align:right;margin-top:4px}
+.todo-card{display:flex;flex-direction:column}
+.todo-count{margin-left:auto;display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:var(--card-soft);color:var(--sage-dark);font-size:11px;letter-spacing:0}
+.todo-list{flex:1;min-height:0;overflow:hidden;margin-top:clamp(6px,1vw,12px)}
+.todo-row{display:flex;align-items:center;gap:clamp(7px,1vw,13px);min-height:clamp(31px,4.2vw,49px);border-bottom:1px solid var(--line);font-size:clamp(11px,1.1vw,15px)}
+.todo-check{width:17px;height:17px;flex:none;margin:0;accent-color:var(--sage-dark)}
+.todo-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.todo-row.done .todo-text{text-decoration:line-through;color:#9a9c91}
+.delete-task{width:29px;height:29px;border:0;border-radius:7px;background:transparent;color:#9a9387;font-size:19px;cursor:pointer}
+.delete-task:active{background:var(--card-soft)}
+.show-all{align-self:flex-start;border:0;background:none;color:var(--sage-dark);font-size:clamp(10px,.9vw,12px);padding:8px 0;cursor:pointer}
+.todo-form{display:flex;align-items:center;gap:8px;margin-top:clamp(7px,1vw,13px);border-bottom:1px solid var(--line);padding-bottom:3px}
+.todo-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:clamp(11px,1vw,14px);padding:7px 0}
+.todo-form input::placeholder{color:var(--muted)}
+.todo-form button{width:29px;height:29px;border:0;border-radius:8px;background:var(--sage);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.market-card{gap:clamp(4px,.7vw,9px)}
+.market-state{margin-left:auto;font-size:clamp(8px,.75vw,10px);font-weight:550;letter-spacing:0;color:var(--muted)}
+.market-state.open{color:var(--green)}.market-state.delayed{color:var(--offline)}.market-state.error{color:var(--red)}
+.market-value{font-size:clamp(37px,5.2vw,70px);font-weight:450;line-height:1.04;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin-top:clamp(7px,1.1vw,14px)}
+.market-change{font-size:clamp(11px,1.1vw,15px);font-weight:600;color:var(--muted)}
+.market-change.up{color:var(--green)}.market-change.down{color:var(--red)}
+.market-chart,.detail-chart{display:block;width:100%;height:clamp(65px,9vw,120px);overflow:visible;margin:auto 0 0}
+#chartFill,#detailChartFill{fill:var(--sage);opacity:.14}
+#chartLine,#detailChartLine{fill:none;stroke:var(--sage-dark);stroke-width:2.8;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.market-card.down #chartFill,#marketCard.down #chartFill{fill:var(--red)}
+.market-card.down #chartLine,#marketCard.down #chartLine{stroke:var(--red)}
+.market-foot{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:clamp(8px,.75vw,10px);letter-spacing:.08em}
+.market-foot span:last-child{letter-spacing:0;text-align:right}
+.toast{position:fixed;left:50%;bottom:16px;z-index:30;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 15px;border-radius:10px;background:#30382f;color:#fff;font-size:12px;transition:opacity .15s,transform .15s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:clamp(8px,2vw,22px);background:rgba(35,37,31,.38);backdrop-filter:blur(3px)}
+.overlay[hidden]{display:none}
+.dialog{width:min(720px,100%);max-height:100%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:17px;box-shadow:0 16px 55px rgba(35,35,25,.2);padding:clamp(15px,2.2vw,25px)}
+.dialog-header{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.dialog-header>div{flex:1}
+.eyebrow{font-size:9px;letter-spacing:.14em;font-weight:750;color:var(--muted)}
+.dialog h2{font-size:21px;font-weight:600;letter-spacing:-.03em;margin:3px 0 0}
+.dialog h3{font-size:13px;font-weight:650;margin:17px 0 9px}
+.close-btn,.back-btn{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card-soft);font-size:22px;cursor:pointer}
+.back-btn{font-size:20px}
+.settings-tabs{display:flex;gap:5px;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab{border:0;border-radius:8px;padding:8px 12px;background:transparent;color:var(--muted);font-size:11px;white-space:nowrap;cursor:pointer}
+.tab.active{background:var(--card-soft);color:var(--sage-dark);font-weight:700}
+.settings-page{display:none;padding:13px 0 5px}
+.settings-page.active{display:block}
+.settings-page p{font-size:12px;line-height:1.55;color:var(--muted)}
+.settings-page label{display:block;font-size:11px;color:var(--muted);margin:12px 0 5px}
+.setting-input{display:block;width:100%;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card-soft);color:var(--text);font-size:12px}
+.action-btn{border:0;border-radius:8px;background:var(--sage-dark);color:#fff;padding:9px 13px;font-size:11px;font-weight:600;cursor:pointer;margin-top:10px}
+.action-btn.secondary{background:var(--card-soft);color:var(--text);border:1px solid var(--line)}
+.settings-page a{display:inline-block;margin-top:12px;color:var(--sage-dark);font-size:11px}
+.setting-note{font-size:10px!important;color:var(--muted);line-height:1.5}
+.system-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.system-row b{font-weight:600;text-align:right}
+.dialog-footer{display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding-top:10px}
+.detail-current{display:flex;align-items:center;gap:16px;padding:12px 0}
+.detail-current .temperature{font-size:55px}
+.hourly-list{display:flex;gap:7px;overflow-x:auto;padding:3px 0 10px;scrollbar-width:thin}
+.hourly-item{flex:0 0 63px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 5px;background:var(--card-soft);border-radius:9px;font-size:10px;color:var(--muted)}
+.hourly-item strong{font-size:13px;color:var(--text)}
+.hourly-item .hour-icon{font-size:17px;color:var(--sage)}
+.detail-sun{display:flex;gap:20px;padding:10px 0;font-size:12px;color:var(--muted)}
+.detail-updated{font-size:10px;color:var(--muted);margin-top:12px}
+.detail-market{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.detail-market strong{font-size:35px;font-weight:450;font-variant-numeric:tabular-nums}
+.detail-market span{font-size:12px;color:var(--muted)}
+.detail-chart{height:170px;margin:12px 0 0;touch-action:pan-y}
+.chart-readout{min-height:33px;padding:8px 10px;border-radius:8px;background:var(--card-soft);font-size:11px;color:var(--muted)}
+.market-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.market-stats>div{display:flex;flex-direction:column;gap:5px;padding:11px;background:var(--card-soft);border-radius:9px}
+.market-stats span{font-size:10px;color:var(--muted)}
+.market-stats b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.all-todo-list{display:flex;flex-direction:column}
+.all-todo-list .todo-row{min-height:43px}
+@media(max-width:600px){
+  .dashboard{gap:6px;padding:6px}
+  .widget{padding:10px;border-radius:11px}
+  .clock{font-size:clamp(38px,10vw,62px)}
+  .date-label{font-size:clamp(9px,2.2vw,12px)}
+  .weather-location{font-size:clamp(12px,3vw,17px)}
+  .weather-current{gap:7px}
+  .weather-symbol{font-size:30px}
+  .temperature{font-size:clamp(29px,7vw,43px)}
+  .weather-meta,.sun-times{gap:7px;font-size:8px;flex-wrap:wrap}
+  .forecast{gap:3px}
+  .forecast-day{padding:5px 1px;font-size:8px}
+  .forecast-day strong{font-size:10px}
+  .market-value{font-size:clamp(30px,7vw,44px)}
+  .market-chart{height:45px}
+  .todo-row{min-height:28px;font-size:10px}
+  .todo-check{width:14px;height:14px}
+  .delete-task{width:22px;height:22px}
+  .todo-form{margin-top:5px}
+  .todo-form input{font-size:10px}
+  .todo-form button{width:23px;height:23px}
+  .market-foot{font-size:7px}
+}
+@media(max-height:420px) and (orientation:landscape){
+  .dashboard{gap:7px;padding:7px}
+  .widget{padding:10px 13px}
+  .widget-heading{font-size:9px;min-height:14px}
+  .clock{font-size:clamp(40px,8vh,64px)}
+  .date-label{margin-top:5px;font-size:11px}
+  .weather-location{font-size:15px}
+  .weather-symbol{font-size:32px}
+  .temperature{font-size:39px}
+  .forecast{padding-top:4px}
+  .forecast-day{padding:4px 1px}
+  .market-value{font-size:39px;margin-top:4px}
+  .market-chart{height:49px}
+  .todo-row{min-height:26px}
+  .todo-form{margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Warm Charcoal */
+body.dark{
+  color-scheme:dark;--bg:#242724;--card:#303530;--card-soft:#3a4039;--text:#eee9dc;--muted:#a9aa9d;
+  --sage:#a1b095;--sage-dark:#b1c0a3;--line:#454b43;--shadow:0 5px 18px rgba(0,0,0,.13);
+  --green:#9ebc91;--red:#df8b7f;--offline:#d4ad72;
+}
+body.dark .todo-row.done .todo-text{color:#8f968a}
+body.dark .toast{background:#e8e2d5;color:#30352f}
