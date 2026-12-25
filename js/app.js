@@ -108,7 +108,7 @@ document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click
 }));
 function openSettings(){
  closeOverlays();
- $('marketApiKey').value=settings.marketApiKey||BUILT_IN_ITICK_TOKEN||'';
+ $('marketApiKey').value=BUILT_IN_ITICK_TOKEN||settings.marketApiKey||'';
  $('themeSelect').value=settings.theme||'auto';
  $('systemBattery').textContent=$('batteryText').textContent;
  $('wakeStatus').textContent=wakeLock?'Aktívny':'Podľa podpory prehliadača';
@@ -318,7 +318,7 @@ function renderMarketUnavailable(message){
  }
 }
 async function loadMarket(force){
- const apiToken=settings.marketApiKey||BUILT_IN_ITICK_TOKEN;
+ const apiToken=BUILT_IN_ITICK_TOKEN||settings.marketApiKey;
  if(!apiToken){renderMarketUnavailable('Nastav iTick token v GitHub Secrets alebo nastaveniach');return}
  if(!navigator.onLine){renderMarketUnavailable('Offline · posledné údaje');return}
  if(Date.now()-lastMarketRequest<15000)return;
