@@ -12,6 +12,7 @@ const weatherIcons={0:'☀',1:'☀',2:'◐',3:'☁',45:'≋',48:'≋',51:'☂',5
 function read(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value===null?fallback:value}catch(e){return fallback}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
 let settings=read(SETTINGS_KEY,{});
+const BUILT_IN_ITICK_TOKEN=typeof window.ITICK_API_TOKEN==='string'?window.ITICK_API_TOKEN:'';
 let weatherData=read(WEATHER_KEY,null);
 let marketData=read(MARKET_KEY,null);
 let wakeLock=null;
@@ -107,7 +108,7 @@ document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click
 }));
 function openSettings(){
  closeOverlays();
- $('marketApiKey').value=settings.marketApiKey||'';
+ $('marketApiKey').value=settings.marketApiKey||BUILT_IN_ITICK_TOKEN||'';
  $('themeSelect').value=settings.theme||'auto';
  $('systemBattery').textContent=$('batteryText').textContent;
  $('wakeStatus').textContent=wakeLock?'Aktívny':'Podľa podpory prehliadača';
@@ -317,12 +318,13 @@ function renderMarketUnavailable(message){
  }
 }
 async function loadMarket(force){
- if(!settings.marketApiKey){renderMarketUnavailable('Nastav iTick token v nastaveniach');return}
+ const apiToken=settings.marketApiKey||BUILT_IN_ITICK_TOKEN;
+ if(!apiToken){renderMarketUnavailable('Nastav iTick token v GitHub Secrets alebo nastaveniach');return}
  if(!navigator.onLine){renderMarketUnavailable('Offline · posledné údaje');return}
  if(Date.now()-lastMarketRequest<15000)return;
  lastMarketRequest=Date.now();
  try{
-  const headers={'accept':'application/json','token':settings.marketApiKey};
+  const headers={'accept':'application/json','token':apiToken};
   const url='https://api-free.itick.org/indices/kline?region=US&code=SPX&kType=8&limit=5';
   const statusRequest=fetch('https://api-free.itick.org/market/status?code=US',{headers:headers,cache:'no-store'}).then(r=>r.ok?r.json():null).then(r=>r&&r.code===0?r.data:null).catch(()=>null);
   const response=await fetch(url,{headers:headers,cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
