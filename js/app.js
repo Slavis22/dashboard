@@ -135,7 +135,7 @@ function showSettingsOnLongPress(){
 }
 const dashboard=$('dashboard');
 dashboard.addEventListener('pointerdown',e=>{
- if(e.target.closest('button,input,select,a,.overlay'))return;
+ if(e.target.closest('input,select,a,.overlay,.todo-form button,.show-all,.delete-task'))return;
  clearTimeout(longPressTimer);
  longPressTimer=setTimeout(()=>{suppressNextClick=true;setTimeout(()=>{suppressNextClick=false},500);showSettingsOnLongPress()},750);
 });
