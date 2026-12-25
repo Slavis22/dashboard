@@ -52,7 +52,7 @@
     <div class="market-value" id="marketValue">—</div>
     <div class="market-change" id="marketChange">Dáta nie sú načítané</div>
     <svg class="market-chart" id="marketChart" viewBox="0 0 320 105" preserveAspectRatio="none" role="img" aria-label="Týždenný vývoj indexu"><path id="chartFill" d="" /><path id="chartLine" d="" /></svg>
-    <div class="market-foot"><span>1 TÝŽDEŇ</span><span id="marketUpdated">Zdroj: Twelve Data</span></div>
+    <div class="market-foot"><span>1 TÝŽDEŇ</span><span id="marketUpdated">Zdroj: iTick · EOD</span></div>
   </button>
 </main>
 
@@ -77,7 +77,7 @@
       <h3>Akciový trh</h3>
       <p>iTick vyžaduje osobný API token. Bezplatná úroveň poskytuje denné a historické údaje; nejde o intradenný live kurz.</p>
       <label for="marketApiKey">iTick API token</label>
-      <input class="setting-input" id="marketApiKey" type="password" autocomplete="off" placeholder="Vlož API kľúč">
+      <input class="setting-input" id="marketApiKey" type="password" autocomplete="off" placeholder="Vlož iTick token">
       <button class="action-btn" id="saveMarketKey">Uložiť kľúč</button>
       <p class="setting-note" id="marketApiStatus">Trhové dáta čakajú na nastavenie zdroja.</p>
       <a href="https://itick.org/" target="_blank" rel="noopener noreferrer">Získať bezplatný API token ↗</a>
