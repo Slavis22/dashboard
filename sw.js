@@ -1,6 +1,6 @@
 'use strict';
 const CACHE = 'lenovo-dashboard-v4';
-const SHELL = ['./','./index.html','./css/style.css','./js/app.js','./manifest.json','./assets/icon.svg'];
+const SHELL = ['./','./index.html','./css/style.css','./js/app.js','./js/config.js','./manifest.json','./assets/icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
