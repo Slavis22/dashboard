@@ -1,31 +1,139 @@
 <!doctype html>
 <html lang="sk">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220"><meta name="description" content="Osobný Lenovo dashboard">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eee7da">
+<meta name="description" content="Minimalistický osobný Lenovo dashboard – hodiny, počasie, úlohy a S&P 500.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="css/style.css">
 <title>Lenovo Dashboard</title>
 </head>
 <body>
-<main class="dashboard">
-<header class="topbar"><div class="brand"><span class="brand-mark">L</span><div><strong>MY DASHBOARD</strong><small>PERSONAL SPACE</small></div></div><div class="top-right"><span id="connectionStatus" class="status">● Pripravené</span><button class="icon-btn" id="settingsOpen" aria-label="Nastavenia">⚙</button></div></header>
-<section class="hero panel">
-<div class="clock-block"><div class="eyebrow" id="dateLabel">DNES</div><div class="clock" id="clock">--:--</div><div class="clock-sub" id="dayLabel">Načítavam…</div></div>
-<div class="weather-block"><div class="weather-heading"><span class="eyebrow">AKTUÁLNE POČASIE</span><span class="weather-icon" id="weatherIcon">◌</span></div><div class="weather-main"><span class="temperature" id="temperature">--°</span><div><strong id="weatherDescription">Čakám na polohu</strong><small id="weatherLocation">Poloha zariadenia</small></div></div><div class="weather-meta"><span>Zrážky <b id="rainChance">--</b></span><span>Vietor <b id="windSpeed">--</b> km/h</span><button class="text-btn" id="refreshWeather">Obnoviť ↻</button></div></div>
-</section>
-<section class="content-grid">
-<article class="panel todo-panel"><div class="panel-heading"><div><span class="eyebrow">DENNÝ PLÁN</span><h2>Moje úlohy <span class="count" id="todoCount">0</span></h2></div><span class="heading-icon">✓</span></div><form id="todoForm" class="todo-form"><input id="todoInput" maxlength="120" placeholder="Pridať novú úlohu…" autocomplete="off"><button type="submit">+</button></form><ul id="todoList" class="todo-list"></ul><div class="todo-footer"><span id="todoProgress">Všetko začína malým krokom.</span><button class="text-btn" id="clearDone">Vymazať dokončené</button></div></article>
-<article class="panel calendar-panel"><div class="panel-heading"><div><span class="eyebrow">TVOJ PROGRAM</span><h2>Kalendár</h2></div><span class="heading-icon">▦</span></div><div class="calendar-toolbar"><button class="month-arrow" id="prevMonth">‹</button><strong id="monthTitle"></strong><button class="month-arrow" id="nextMonth">›</button><button class="today-btn" id="todayBtn">Dnes</button></div><div class="calendar-grid" id="calendarGrid"></div><div class="events-heading"><span class="eyebrow" id="eventsDate">UDALOSTI</span><span class="calendar-source" id="calendarSource">Google Calendar</span></div><div class="events-list" id="eventsList"><div class="empty-state">Pripoj Google Calendar v nastaveniach.</div></div></article>
-</section><section class="panel sports-panel" aria-label="Športové výsledky">
- <div class="sports-heading"><div><span class="eyebrow">ŠPORT LIVE</span><h2>Výsledky <span class="live-dot"></span></h2></div><div class="sports-controls"><select id="sportsLeague" aria-label="Vybrať súťaž"><option value="soccer/eng.1">Premier League</option><option value="soccer/uefa.champions">Liga majstrov</option><option value="soccer/esp.1">La Liga</option><option value="soccer/ger.1">Bundesliga</option><option value="soccer/ita.1">Serie A</option><option value="soccer/fra.1">Ligue 1</option><option value="hockey/nhl">NHL</option></select><button class="text-btn" id="refreshScores">Obnoviť ↻</button></div></div>
- <div class="sports-meta"><span id="sportsLeagueName">Premier League</span><span id="scoresUpdated">Načítavam výsledky…</span></div>
- <div id="sportsScores" class="sports-scores"><div class="empty-state">Načítavam zápasy…</div></div>
- <div class="sports-footnote">Výsledky poskytuje ESPN. Aktualizácia približne každú minútu.</div>
-</section><footer class="footer"><span>LENOVO DASHBOARD <b>1.0</b></span><span id="lastUpdated">Úlohy sa ukladajú v zariadení</span></footer>
+<main class="dashboard" id="dashboard">
+  <section class="widget clock-card" aria-label="Hodiny">
+    <div class="widget-heading"><span class="line-icon">◷</span><span>HODINY</span></div>
+    <div class="clock-content">
+      <div id="clock" class="clock">--:--</div>
+      <div id="dateLabel" class="date-label">Načítavam dátum…</div>
+    </div>
+    <div class="battery" id="battery" aria-live="polite"><span id="batteryIcon">▱</span><span id="batteryText">Batéria —</span></div>
+  </section>
+
+  <button class="widget weather-card" id="weatherCard" type="button" aria-label="Otvoriť detail počasia">
+    <div class="widget-heading"><span class="line-icon">☼</span><span>POČASIE</span><span class="freshness" id="weatherFreshness">●</span></div>
+    <div class="weather-location" id="weatherLocation">Zisťujem lokalitu…</div>
+    <div class="weather-current">
+      <div class="weather-symbol" id="weatherSymbol">☁</div>
+      <div><div class="temperature" id="temperature">--°</div><div class="weather-description" id="weatherDescription">Načítavam…</div></div>
+    </div>
+    <div class="weather-meta">
+      <span>Pocitovo <b id="feelsLike">—</b></span>
+      <span>Dážď <b id="rainChance">—</b></span>
+    </div>
+    <div class="sun-times"><span>↑ <b id="sunrise">—</b></span><span>↓ <b id="sunset">—</b></span></div>
+    <div class="forecast" id="forecast"></div>
+    <div class="card-foot" id="weatherUpdated">Čakám na údaje</div>
+  </button>
+
+  <section class="widget todo-card" aria-label="Zoznam úloh">
+    <div class="widget-heading"><span class="line-icon">☷</span><span>ÚLOHY</span><span class="todo-count" id="todoCount">0</span></div>
+    <div class="todo-list" id="todoList"></div>
+    <button class="show-all" id="showAllTodos" type="button" hidden>Zobraziť všetky</button>
+    <form class="todo-form" id="todoForm">
+      <input id="todoInput" maxlength="120" placeholder="+ Pridať novú úlohu…" autocomplete="off" aria-label="Nová úloha">
+      <button type="submit" aria-label="Pridať úlohu">+</button>
+    </form>
+  </section>
+
+  <button class="widget market-card" id="marketCard" type="button" aria-label="Otvoriť detail S&P 500">
+    <div class="widget-heading"><span class="line-icon">⌁</span><span>S&P 500</span><span class="market-state" id="marketState">● Čakám</span></div>
+    <div class="market-value" id="marketValue">—</div>
+    <div class="market-change" id="marketChange">Dáta nie sú načítané</div>
+    <svg class="market-chart" id="marketChart" viewBox="0 0 320 105" preserveAspectRatio="none" role="img" aria-label="Týždenný vývoj indexu"><path id="chartFill" d="" /><path id="chartLine" d="" /></svg>
+    <div class="market-foot"><span>1 TÝŽDEŇ</span><span id="marketUpdated">Zdroj: Twelve Data</span></div>
+  </button>
 </main>
-<div class="modal-backdrop" id="settingsModal" hidden><section class="settings-modal" role="dialog" aria-modal="true"><div class="modal-heading"><div><span class="eyebrow">PRISPÔSOBENIE</span><h2>Nastavenia</h2></div><button class="icon-btn" id="settingsClose">✕</button></div>
-<div class="setting-section"><h3>Počasie a poloha</h3><p>Povoľ prístup k polohe v prehliadači.</p><button class="primary-btn" id="locateBtn">Zistiť moju polohu</button><small id="locationHelp" class="help-text">Poloha sa používa na miestnu predpoveď.</small></div>
-<div class="setting-section"><h3>Google Calendar</h3><p>V Google Cloud Console povoľ Google Calendar API a vytvor OAuth Client ID (Web application) a API key.</p><label for="clientId">OAuth Client ID</label><input id="clientId" class="settings-input" placeholder="xxxxx.apps.googleusercontent.com"><label for="apiKey">Google API key</label><input id="apiKey" class="settings-input" type="password" placeholder="Google API key"><div class="button-row"><button class="primary-btn" id="connectGoogle">Pripojiť Google účet</button><button class="secondary-btn" id="disconnectGoogle">Odpojiť</button></div><small id="googleStatus" class="help-text">Kalendár zatiaľ nie je pripojený.</small><a class="setup-link" href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console ↗</a></div>
-<div class="setting-section"><h3>Obrazovka</h3><p>Uzamkni orientáciu na šírku a počas nabíjania zabráň vypnutiu displeja.</p></div><div class="modal-actions"><button class="secondary-btn" id="settingsDone">Hotovo</button></div></section></div>
-<script src="https://accounts.google.com/gsi/client" async defer></script><script src="https://apis.google.com/js/api.js" async defer></script><script src="js/app.js"></script>
-</body></html>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<section class="overlay" id="settingsOverlay" hidden>
+  <div class="dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="dialog-header"><div><span class="eyebrow">PRISPÔSOBENIE</span><h2 id="settingsTitle">Nastavenia</h2></div><button class="close-btn" data-close="settingsOverlay" aria-label="Zavrieť">×</button></div>
+    <nav class="settings-tabs" aria-label="Kategórie nastavení">
+      <button class="tab active" data-tab="weatherSettings">Počasie</button>
+      <button class="tab" data-tab="marketSettings">Trhy</button>
+      <button class="tab" data-tab="appearanceSettings">Vzhľad</button>
+      <button class="tab" data-tab="systemSettings">Systém</button>
+    </nav>
+    <div class="settings-page active" id="weatherSettings">
+      <h3>Počasie a poloha</h3>
+      <p>Počasie sa načítava automaticky podľa GPS každých 30 minút. Pri nedostupnej GPS sa použije posledná úspešná poloha.</p>
+      <button class="action-btn" id="locateBtn">Obnoviť polohu</button>
+      <p class="setting-note" id="locationStatus">Poloha zatiaľ nebola načítaná.</p>
+    </div>
+    <div class="settings-page" id="marketSettings">
+      <h3>Akciový trh</h3>
+      <p>Bezplatný plán Twelve Data vyžaduje API kľúč. Dostupnosť a oneskorenie závisia od plánu a licencie poskytovateľa.</p>
+      <label for="marketApiKey">Twelve Data API key</label>
+      <input class="setting-input" id="marketApiKey" type="password" autocomplete="off" placeholder="Vlož API kľúč">
+      <button class="action-btn" id="saveMarketKey">Uložiť kľúč</button>
+      <p class="setting-note" id="marketApiStatus">Trhové dáta čakajú na nastavenie zdroja.</p>
+      <a href="https://twelvedata.com/" target="_blank" rel="noopener noreferrer">Získať bezplatný API kľúč ↗</a>
+    </div>
+    <div class="settings-page" id="appearanceSettings">
+      <h3>Vzhľad</h3>
+      <label for="themeSelect">Farebný režim</label>
+      <select class="setting-input" id="themeSelect">
+        <option value="auto">Automaticky podľa slnka</option>
+        <option value="light">Svetlý – Warm Sand</option>
+        <option value="dark">Tmavý – Warm Charcoal</option>
+      </select>
+      <p class="setting-note">Automatický režim používa časy východu a západu slnka podľa lokality.</p>
+    </div>
+    <div class="settings-page" id="systemSettings">
+      <h3>Systém</h3>
+      <div class="system-row"><span>Stav batérie</span><b id="systemBattery">Nedostupný</b></div>
+      <div class="system-row"><span>Udržiavanie displeja</span><b id="wakeStatus">Skúšam aktivovať…</b></div>
+      <div class="system-row"><span>Pripojenie</span><b id="systemConnection">—</b></div>
+      <p class="setting-note">Automatické ovládanie systémového jasu nie je dostupné vo všetkých prehliadačoch. Na Androide 7 nemusí byť podporovaný ani Wake Lock či stav batérie.</p>
+      <button class="action-btn secondary" id="wakeRetry">Skúsiť udržať displej zapnutý</button>
+    </div>
+    <div class="dialog-footer"><button class="action-btn secondary" data-close="settingsOverlay">Hotovo</button></div>
+  </div>
+</section>
+
+<section class="overlay" id="weatherOverlay" hidden>
+  <div class="dialog detail-dialog" role="dialog" aria-modal="true" aria-labelledby="weatherDetailTitle">
+    <div class="dialog-header"><button class="back-btn" data-close="weatherOverlay" aria-label="Späť">←</button><div><span class="eyebrow">PREDPOVEĎ</span><h2 id="weatherDetailTitle">Počasie</h2></div></div>
+    <div class="detail-current" id="weatherDetailCurrent"></div>
+    <h3>Nasledujúcich 24 hodín</h3>
+    <div class="hourly-list" id="hourlyList"></div>
+    <div class="detail-sun" id="weatherDetailSun"></div>
+    <div class="detail-updated" id="weatherDetailUpdated"></div>
+  </div>
+</section>
+
+<section class="overlay" id="marketOverlay" hidden>
+  <div class="dialog detail-dialog" role="dialog" aria-modal="true" aria-labelledby="marketDetailTitle">
+    <div class="dialog-header"><button class="back-btn" data-close="marketOverlay" aria-label="Späť">←</button><div><span class="eyebrow">TRHOVÉ ÚDAJE</span><h2 id="marketDetailTitle">S&P 500</h2></div></div>
+    <div class="detail-market" id="marketDetailCurrent"></div>
+    <svg class="detail-chart" id="detailChart" viewBox="0 0 640 190" preserveAspectRatio="none" role="img" aria-label="Týždenný vývoj S&P 500"><path id="detailChartFill" d="" /><path id="detailChartLine" d="" /></svg>
+    <div class="chart-readout" id="chartReadout">Ťukni na bod grafu pre hodnotu a dátum.</div>
+    <div class="market-stats"><div><span>Denné maximum</span><b id="marketHigh">—</b></div><div><span>Denné minimum</span><b id="marketLow">—</b></div></div>
+    <div class="detail-updated" id="marketDetailUpdated"></div>
+    <p class="setting-note">Bezplatné trhové dáta môžu byť oneskorené. Nejde o investičné odporúčanie.</p>
+  </div>
+</section>
+
+<section class="overlay" id="todoOverlay" hidden>
+  <div class="dialog detail-dialog" role="dialog" aria-modal="true" aria-labelledby="todoDetailTitle">
+    <div class="dialog-header"><button class="back-btn" data-close="todoOverlay" aria-label="Späť">←</button><div><span class="eyebrow">ZOZNAM</span><h2 id="todoDetailTitle">Všetky úlohy</h2></div></div>
+    <div id="allTodoList" class="all-todo-list"></div>
+  </div>
+</section>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>
