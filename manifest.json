@@ -1,12 +1,14 @@
 {
-  "name":"Lenovo Dashboard",
-  "short_name":"Dashboard",
-  "description":"Osobný dashboard – čas, počasie, úlohy a kalendár.",
-  "start_url":"./index.html",
-  "scope":"./",
-  "display":"standalone",
-  "orientation":"landscape",
-  "background_color":"#0b1220",
-  "theme_color":"#0b1220",
-  "icons":[{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name": "Lenovo Dashboard",
+  "short_name": "Dashboard",
+  "description": "Osobný dashboard – hodiny, počasie, úlohy a S&P 500.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#eee7da",
+  "theme_color": "#eee7da",
+  "icons": [
+    {"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
 }
