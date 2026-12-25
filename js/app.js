@@ -325,7 +325,7 @@ async function loadMarket(force){
  lastMarketRequest=Date.now();
  try{
   const headers={'accept':'application/json','token':apiToken};
-  const url='https://api-free.itick.org/indices/kline?region=US&code=SPX&kType=8&limit=5';
+  const url='https://api-free.itick.org/indices/kline?region=US&code=SPX500&kType=8&limit=5';
   const statusRequest=fetch('https://api-free.itick.org/market/status?code=US',{headers:headers,cache:'no-store'}).then(r=>r.ok?r.json():null).then(r=>r&&r.code===0?r.data:null).catch(()=>null);
   const response=await fetch(url,{headers:headers,cache:'no-store'});
   const responseText=await response.text();
@@ -341,7 +341,7 @@ async function loadMarket(force){
    throw new Error((data.msg||'iTick neposkytol údaje pre index SPX.')+apiCode);
   }
   const points=data.data.map(v=>({date:new Date(Number(v.t)).toISOString().slice(0,10),open:Number(v.o),high:Number(v.h),low:Number(v.l),close:Number(v.c)})).filter(v=>v.date&&Number.isFinite(v.close)).sort((a,b)=>a.date.localeCompare(b.date));
-  if(!points.length)throw new Error('Prázdne trhové dáta');
+  if(!points.length)throw new Error('iTick vrátil prázdne dáta pre SPX500 (region US, denný interval). Skontroluj dostupnosť symbolu v pláne iTick.');
   marketData={points:points,updatedAt:Date.now(),providerTime:points[points.length-1].date};
   write(MARKET_KEY,marketData);lastMarketAt=marketData.updatedAt;renderMarket(marketData,false);
   $('marketApiStatus').textContent='Denné dáta prijaté. Čas poslednej odpovede: '+formatTime(marketData.updatedAt)+'.';
