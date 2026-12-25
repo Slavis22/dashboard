@@ -195,7 +195,7 @@ async function fetchWeather(lat,lon){
  if(Date.now()-lastWeatherRequest<15000)return;
  lastWeatherRequest=Date.now();
  try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=4&timezone=auto';
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=5&timezone=auto';
   const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   const city=await reverseGeocode(lat,lon);
@@ -301,34 +301,35 @@ function renderMarket(data,stale){
  $('marketCard').classList.toggle('down',change<0);
  makeChart(marketPoints,'marketChart','chartFill','chartLine');
  $('marketUpdated').textContent=(stale?'Neaktuálne · ':'')+formatTime(data.updatedAt);
- if(!navigator.onLine)setMarketStatus('Offline','error');
- else if(marketSession())setMarketStatus(stale?'Dáta oneskorené':'Otvorený · možný sklz','open');
- else setMarketStatus(stale?'Staršie dáta':'Trh zatvorený','delayed');
+ if(!navigator.onLine)setMarketStatus('Offline · uložené','error');
+ else if(stale)setMarketStatus('Dáta neaktuálne','error');
+ else if(marketSession())setMarketStatus('Otvorený · EOD','open');
+ else setMarketStatus('Trh zatvorený','delayed');
 }
 function renderMarketUnavailable(message){
  if(marketData)renderMarket(marketData,true);
  else{
   $('marketValue').textContent='—';$('marketChange').textContent=message||'Vyžaduje sa API kľúč';
-  $('marketUpdated').textContent='Zdroj: Twelve Data';setMarketStatus('Nedostupné','error');
+  $('marketUpdated').textContent='Zdroj: iTick';setMarketStatus('Nedostupné','error');
  }
 }
 async function loadMarket(force){
- if(!settings.marketApiKey){renderMarketUnavailable('Nastav API kľúč v nastaveniach');return}
+ if(!settings.marketApiKey){renderMarketUnavailable('Nastav iTick token v nastaveniach');return}
  if(!navigator.onLine){renderMarketUnavailable('Offline · posledné údaje');return}
  if(!force&&!marketSession()&&marketData){renderMarket(marketData,false);return}
  if(!force&&!marketSession()&&!marketData&&lastMarketRequest){setMarketStatus('Trh zatvorený','delayed');return}
  if(Date.now()-lastMarketRequest<15000)return;
  lastMarketRequest=Date.now();
  try{
-  const url='https://api.twelvedata.com/time_series?symbol=SPX&interval=1day&outputsize=5&timezone=America%2FNew_York&apikey='+encodeURIComponent(settings.marketApiKey);
-  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
+  const url='https://api.itick.org/indices/kline?region=US&code=SPX&kType=8&limit=5';
+  const response=await fetch(url,{headers:{'accept':'application/json','token':settings.marketApiKey},cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
-  if(data.status==='error'||data.code||!data.values)throw new Error(data.message||'Poskytovateľ neposkytol údaje pre SPX.');
-  const points=normalizeMarketValues(data.values);
+  if(data.code!==0||!Array.isArray(data.data))throw new Error(data.msg||'iTick neposkytol údaje pre index SPX.');
+  const points=data.data.map(v=>({date:new Date(Number(v.t)).toISOString().slice(0,10),open:Number(v.o),high:Number(v.h),low:Number(v.l),close:Number(v.c)})).filter(v=>v.date&&Number.isFinite(v.close)).sort((a,b)=>a.date.localeCompare(b.date));
   if(!points.length)throw new Error('Prázdne trhové dáta');
   marketData={points:points,updatedAt:Date.now(),providerTime:data.values[0].datetime||null};
   write(MARKET_KEY,marketData);lastMarketAt=marketData.updatedAt;renderMarket(marketData,false);
-  $('marketApiStatus').textContent='Údaje prijaté. Čas poslednej odpovede: '+formatTime(marketData.updatedAt)+'.';
+  $('marketApiStatus').textContent='Denné dáta prijaté. Čas poslednej odpovede: '+formatTime(marketData.updatedAt)+'.';
  }catch(error){
   renderMarketUnavailable(error.message||'Trhové dáta sa nepodarilo načítať.');
   $('marketApiStatus').textContent=error.message||'API nedostupné.';
@@ -409,7 +410,7 @@ function initialize(){
  setConnection();
  if(weatherData){renderWeather(weatherData,Date.now()-weatherData.updatedAt>WEATHER_INTERVAL);lastWeatherAt=weatherData.updatedAt}
  if(settings.coords)locate(false);else locate(false);
- if(marketData){renderMarket(marketData,Date.now()-marketData.updatedAt>MARKET_INTERVAL);lastMarketAt=marketData.updatedAt}
+ if(marketData){renderMarket(marketData,!navigator.onLine);lastMarketAt=marketData.updatedAt}
  else renderMarketUnavailable('Nastav API kľúč v nastaveniach');
  loadMarket(false);
  applyTheme();
